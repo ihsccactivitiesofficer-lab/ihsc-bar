@@ -48,7 +48,7 @@ main {
   margin: 65px auto;
 }
 
-input {
+input, select {
   display: block;
   width: 100%;
   padding: 13px;
@@ -56,6 +56,8 @@ input {
   border: 1px solid #ccd3dd;
   border-radius: 7px;
   font-size: 16px;
+  background: white;
+  color: #172033;
 }
 
 button {
@@ -119,6 +121,8 @@ th { background: #f5f7fa; }
 .status.published { color: #174c78; }
 .status.open { color: #167443; }
 .status.closed { color: #b83232; }
+.status.scheduled { color: #167443; }
+.status.cancelled { color: #b83232; }
 
 .small { color: #66758a; font-size: 13px; }
 
@@ -135,7 +139,8 @@ th { background: #f5f7fa; }
   margin-top: 10px;
 }
 
-.form-grid input { margin-top: 7px; }
+.form-grid input,
+.form-grid select { margin-top: 7px; }
 
 hr {
   border: 0;
@@ -201,7 +206,6 @@ hr {
 
     <form id="eventForm">
       <div class="form-grid">
-
         <div>
           <label for="eventName">Event name</label>
           <input id="eventName" type="text"
@@ -218,7 +222,6 @@ hr {
           <label for="eventEndDate">End date (optional)</label>
           <input id="eventEndDate" type="date">
         </div>
-
       </div>
 
       <button id="saveEventBtn" type="submit">
@@ -236,9 +239,7 @@ hr {
     <hr>
 
     <h3>Existing Events</h3>
-
     <button id="refreshEventsBtn">Refresh events</button>
-
     <div id="eventMessage" class="message"></div>
 
     <div class="table-wrap" style="margin-top:20px">
@@ -259,6 +260,103 @@ hr {
     </div>
   </div>
 
+  <!-- STAFF ROSTER MANAGEMENT -->
+
+  <div class="card">
+    <h2>Staff Roster Management</h2>
+    <p class="small">
+      Schedule staff members for Card Seller and Bartender shifts.
+      Shift times are entered using your device's local time.
+      In Sydney and Melbourne, these are the same time.
+    </p>
+
+    <h3 id="rosterFormHeading">Schedule a Staff Shift</h3>
+
+    <form id="rosterForm">
+
+      <div class="form-grid">
+
+        <div>
+          <label for="rosterEvent">Event</label>
+          <select id="rosterEvent" required>
+            <option value="">Loading events...</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="rosterStaff">Staff member</label>
+          <select id="rosterStaff" required>
+            <option value="">Loading staff...</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="rosterRole">Role</label>
+          <select id="rosterRole" required>
+            <option value="">Select a role</option>
+            <option value="card_seller">Card Seller</option>
+            <option value="bartender">Bartender</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="rosterStart">Shift start</label>
+          <input id="rosterStart" type="datetime-local" required>
+        </div>
+
+        <div>
+          <label for="rosterEnd">Shift finish</label>
+          <input id="rosterEnd" type="datetime-local" required>
+        </div>
+
+      </div>
+
+      <button id="saveRosterBtn" type="submit">
+        Schedule Shift
+      </button>
+
+      <button id="cancelRosterEditBtn" type="button"
+        class="secondary hidden">
+        Cancel Edit
+      </button>
+
+    </form>
+
+    <div id="rosterFormMessage" class="message"></div>
+
+    <hr>
+
+    <h3>Staff Roster</h3>
+
+    <p class="small">
+      This list includes scheduled and cancelled shifts across all events.
+      Only scheduled shifts can be edited or cancelled.
+    </p>
+
+    <button id="refreshRosterBtn">Refresh roster</button>
+
+    <div id="rosterMessage" class="message"></div>
+
+    <div class="table-wrap" style="margin-top:20px">
+      <table>
+        <thead>
+          <tr>
+            <th>Event</th>
+            <th>Staff member</th>
+            <th>Role</th>
+            <th>Shift starts</th>
+            <th>Shift finishes</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rosterBody">
+          <tr><td colspan="7">Loading roster...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <!-- STAFF SESSIONS -->
 
   <div class="card">
@@ -268,7 +366,6 @@ hr {
     </p>
 
     <button id="refreshBtn">Refresh sessions</button>
-
     <div id="sessionMessage" class="message"></div>
 
     <div class="table-wrap" style="margin-top:20px">
@@ -344,9 +441,7 @@ hr {
     <hr>
 
     <h3>Existing Staff Members</h3>
-
     <button id="refreshStaffBtn">Refresh staff list</button>
-
     <div id="staffMessage" class="message"></div>
 
     <div class="table-wrap" style="margin-top:20px">
@@ -435,18 +530,7 @@ async function verifyAdministrator() {
   return true;
 }
 
-// EVENT MANAGEMENT
-
-let editingEventId = null;
-let currentEvents = [];
-
-function resetEventForm() {
-  editingEventId = null;
-  $("eventForm").reset();
-  $("eventFormHeading").textContent = "Create New Event";
-  $("saveEventBtn").textContent = "Create Event";
-  $("cancelEditBtn").classList.add("hidden");
-}
+// GENERAL DATE AND TIME HELPERS
 
 function formatDate(value) {
   if (!value) return "-";
@@ -455,6 +539,68 @@ function formatDate(value) {
   if (parts.length !== 3) return value;
 
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function formatMelbourneDateTime(value) {
+  if (!value) return "-";
+
+  return new Date(value).toLocaleString("en-AU", {
+    timeZone: "Australia/Melbourne",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true
+  });
+}
+
+function isoToLocalInput(value) {
+  if (!value) return "";
+
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Australia/Melbourne",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(new Date(value));
+
+  const part = type =>
+    parts.find(item => item.type === type)?.value || "";
+
+  return `${part("year")}-${part("month")}-${part("day")}T${part("hour")}:${part("minute")}`;
+}
+
+function localInputToISO(value) {
+  if (!value) return null;
+
+  // The browser's local timezone is used for the entered time.
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    throw new Error("Please enter a valid shift date and time.");
+  }
+
+  return date.toISOString();
+}
+
+// EVENT MANAGEMENT
+
+let editingEventId = null;
+let currentEvents = [];
+let currentStaff = [];
+let currentRoster = [];
+let editingShiftId = null;
+
+function resetEventForm() {
+  editingEventId = null;
+  $("eventForm").reset();
+  $("eventFormHeading").textContent = "Create New Event";
+  $("saveEventBtn").textContent = "Create Event";
+  $("cancelEditBtn").classList.add("hidden");
 }
 
 function editEvent(eventId) {
@@ -500,6 +646,8 @@ async function loadEvents() {
     if (error) throw error;
 
     currentEvents = data || [];
+    populateRosterEventOptions();
+
     $("eventsBody").innerHTML = "";
 
     if (currentEvents.length === 0) {
@@ -715,6 +863,7 @@ async function changeEventStatus(eventId, action, eventName) {
     );
 
     await loadEvents();
+    await loadRoster();
 
     if (action === "close") {
       await loadSessions();
@@ -730,10 +879,388 @@ async function changeEventStatus(eventId, action, eventName) {
 
 $("refreshEventsBtn").addEventListener("click", loadEvents);
 
+// STAFF ROSTER MANAGEMENT
+
+function populateRosterEventOptions() {
+  const select = $("rosterEvent");
+  const previousValue = select.value;
+
+  select.innerHTML =
+    '<option value="">Select an event</option>';
+
+  currentEvents
+    .filter(event =>
+      ["draft", "published", "open"].includes(
+        String(event.status || "").toLowerCase()
+      )
+    )
+    .forEach(event => {
+      const option = document.createElement("option");
+      option.value = event.event_id;
+      option.textContent =
+        `${event.event_name} (${event.status})`;
+      select.appendChild(option);
+    });
+
+  if (
+    previousValue &&
+    [...select.options].some(option => option.value === previousValue)
+  ) {
+    select.value = previousValue;
+  }
+}
+
+function populateRosterStaffOptions() {
+  const select = $("rosterStaff");
+  const previousValue = select.value;
+
+  select.innerHTML =
+    '<option value="">Select a staff member</option>';
+
+  currentStaff
+    .filter(staff => staff.active === true && staff.is_admin !== true)
+    .sort((a, b) =>
+      String(a.full_name).localeCompare(String(b.full_name))
+    )
+    .forEach(staff => {
+      const option = document.createElement("option");
+      option.value = staff.staff_id;
+      option.textContent = staff.full_name;
+      select.appendChild(option);
+    });
+
+  if (
+    previousValue &&
+    [...select.options].some(option => option.value === previousValue)
+  ) {
+    select.value = previousValue;
+  }
+}
+
+function resetRosterForm() {
+  editingShiftId = null;
+  $("rosterForm").reset();
+
+  $("rosterFormHeading").textContent =
+    "Schedule a Staff Shift";
+
+  $("saveRosterBtn").textContent =
+    "Schedule Shift";
+
+  $("cancelRosterEditBtn").classList.add("hidden");
+}
+
+function editRosterShift(shiftId) {
+  const shift = currentRoster.find(
+    item => item.shift_id === shiftId
+  );
+
+  if (!shift || shift.shift_status !== "scheduled") return;
+
+  if (!currentEvents.some(event => event.event_id === shift.event_id &&
+      ["draft", "published", "open"].includes(
+        String(event.status || "").toLowerCase()
+      ))) {
+    showMessage(
+      "rosterMessage",
+      "This event is no longer available for roster changes."
+    );
+    return;
+  }
+
+  if (!currentStaff.some(staff =>
+      staff.staff_id === shift.staff_id &&
+      staff.active === true &&
+      staff.is_admin !== true
+  )) {
+    showMessage(
+      "rosterMessage",
+      "This staff member is no longer active. Reactivate them before editing this shift."
+    );
+    return;
+  }
+
+  editingShiftId = shift.shift_id;
+
+  $("rosterEvent").value = shift.event_id;
+  $("rosterStaff").value = shift.staff_id;
+  $("rosterRole").value = shift.role;
+  $("rosterStart").value = isoToLocalInput(shift.starts_at);
+  $("rosterEnd").value = isoToLocalInput(shift.ends_at);
+
+  $("rosterFormHeading").textContent =
+    "Edit Staff Shift";
+
+  $("saveRosterBtn").textContent =
+    "Save Shift Changes";
+
+  $("cancelRosterEditBtn").classList.remove("hidden");
+
+  showMessage(
+    "rosterFormMessage",
+    "Editing shift for " + shift.staff_name + "."
+  );
+
+  $("rosterFormHeading").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+async function loadRoster() {
+  $("refreshRosterBtn").disabled = true;
+
+  $("rosterBody").innerHTML =
+    '<tr><td colspan="7">Loading roster...</td></tr>';
+
+  showMessage("rosterMessage", "");
+
+  try {
+    const { data, error } = await db.rpc(
+      "admin_list_staff_roster"
+    );
+
+    if (error) throw error;
+
+    currentRoster = data || [];
+    $("rosterBody").innerHTML = "";
+
+    if (currentRoster.length === 0) {
+      $("rosterBody").innerHTML =
+        '<tr><td colspan="7">No roster shifts found. Schedule your first shift above.</td></tr>';
+      return;
+    }
+
+    currentRoster.forEach(shift => {
+      const tr = document.createElement("tr");
+
+      const roleName = shift.role === "card_seller"
+        ? "Card Seller"
+        : shift.role === "bartender"
+          ? "Bartender"
+          : shift.role;
+
+      const status = String(
+        shift.shift_status || ""
+      ).toLowerCase();
+
+      const actions = status === "scheduled"
+        ? `
+          <button class="edit-btn edit-roster-btn"
+            data-id="${escapeHTML(shift.shift_id)}">
+            Edit
+          </button>
+          <button class="danger cancel-roster-btn"
+            data-id="${escapeHTML(shift.shift_id)}"
+            data-name="${escapeHTML(shift.staff_name)}">
+            Cancel
+          </button>
+        `
+        : "-";
+
+      tr.innerHTML = `
+        <td>${escapeHTML(shift.event_name)}</td>
+        <td>${escapeHTML(shift.staff_name)}</td>
+        <td>${escapeHTML(roleName)}</td>
+        <td>${escapeHTML(formatMelbourneDateTime(shift.starts_at))}</td>
+        <td>${escapeHTML(formatMelbourneDateTime(shift.ends_at))}</td>
+        <td class="status ${escapeHTML(status)}">
+          ${escapeHTML(status)}
+        </td>
+        <td>${actions}</td>
+      `;
+
+      $("rosterBody").appendChild(tr);
+    });
+
+  } catch (error) {
+    showMessage(
+      "rosterMessage",
+      "Could not load roster: " + error.message
+    );
+
+    $("rosterBody").innerHTML =
+      '<tr><td colspan="7">Unable to load roster.</td></tr>';
+
+  } finally {
+    $("refreshRosterBtn").disabled = false;
+  }
+}
+
+$("rosterForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const eventId = $("rosterEvent").value;
+  const staffId = $("rosterStaff").value;
+  const role = $("rosterRole").value;
+  const startValue = $("rosterStart").value;
+  const endValue = $("rosterEnd").value;
+
+  if (!eventId || !staffId || !role || !startValue || !endValue) {
+    showMessage(
+      "rosterFormMessage",
+      "Please complete all shift details."
+    );
+    return;
+  }
+
+  if (!["card_seller", "bartender"].includes(role)) {
+    showMessage(
+      "rosterFormMessage",
+      "Please select a valid staff role."
+    );
+    return;
+  }
+
+  const startDate = new Date(startValue);
+  const endDate = new Date(endValue);
+
+  if (
+    Number.isNaN(startDate.getTime()) ||
+    Number.isNaN(endDate.getTime()) ||
+    endDate <= startDate
+  ) {
+    showMessage(
+      "rosterFormMessage",
+      "The shift finish must be later than the shift start."
+    );
+    return;
+  }
+
+  const selectedStaff = currentStaff.find(
+    staff => staff.staff_id === staffId
+  );
+
+  if (
+    !selectedStaff ||
+    selectedStaff.active !== true ||
+    selectedStaff.is_admin === true
+  ) {
+    showMessage(
+      "rosterFormMessage",
+      "Please select an active staff member."
+    );
+    return;
+  }
+
+  $("saveRosterBtn").disabled = true;
+
+  try {
+    const startsAt = localInputToISO(startValue);
+    const endsAt = localInputToISO(endValue);
+
+    let result;
+
+    if (editingShiftId) {
+      result = await db.rpc("admin_update_staff_shift", {
+        p_shift_id: editingShiftId,
+        p_event_id: eventId,
+        p_staff_id: staffId,
+        p_role: role,
+        p_starts_at: startsAt,
+        p_ends_at: endsAt
+      });
+    } else {
+      result = await db.rpc("admin_schedule_staff_shift", {
+        p_event_id: eventId,
+        p_staff_id: staffId,
+        p_role: role,
+        p_starts_at: startsAt,
+        p_ends_at: endsAt
+      });
+    }
+
+    if (result.error) throw result.error;
+
+    const wasEditing = Boolean(editingShiftId);
+
+    resetRosterForm();
+
+    showMessage(
+      "rosterFormMessage",
+      wasEditing
+        ? "Staff shift updated successfully."
+        : "Staff shift scheduled successfully.",
+      true
+    );
+
+    await loadRoster();
+
+  } catch (error) {
+    showMessage(
+      "rosterFormMessage",
+      "Could not save shift: " + error.message
+    );
+
+  } finally {
+    $("saveRosterBtn").disabled = false;
+  }
+});
+
+$("cancelRosterEditBtn").addEventListener("click", () => {
+  resetRosterForm();
+  showMessage("rosterFormMessage", "Shift editing cancelled.");
+});
+
+$("rosterBody").addEventListener("click", async event => {
+  const editButton = event.target.closest(".edit-roster-btn");
+  const cancelButton = event.target.closest(".cancel-roster-btn");
+
+  if (editButton) {
+    editRosterShift(editButton.dataset.id);
+    return;
+  }
+
+  if (!cancelButton) return;
+
+  const shiftId = cancelButton.dataset.id;
+  const staffName = cancelButton.dataset.name;
+
+  if (!confirm(
+    `Cancel the scheduled shift for ${staffName}?`
+  )) return;
+
+  cancelButton.disabled = true;
+
+  showMessage("rosterMessage", "Cancelling shift...");
+
+  try {
+    const { error } = await db.rpc(
+      "admin_cancel_staff_shift",
+      { p_shift_id: shiftId }
+    );
+
+    if (error) throw error;
+
+    if (editingShiftId === shiftId) {
+      resetRosterForm();
+    }
+
+    showMessage(
+      "rosterMessage",
+      "Staff shift cancelled successfully.",
+      true
+    );
+
+    await loadRoster();
+
+  } catch (error) {
+    showMessage(
+      "rosterMessage",
+      "Could not cancel shift: " + error.message
+    );
+
+    cancelButton.disabled = false;
+  }
+});
+
+$("refreshRosterBtn").addEventListener("click", loadRoster);
+
 // LOAD STAFF SESSIONS
 
 async function loadSessions() {
   $("refreshBtn").disabled = true;
+
   $("sessionsBody").innerHTML =
     '<tr><td colspan="8">Loading...</td></tr>';
 
@@ -918,6 +1445,9 @@ async function loadStaff() {
 
     if (error) throw error;
 
+    currentStaff = data || [];
+    populateRosterStaffOptions();
+
     $("staffBody").innerHTML = "";
 
     if (!data || data.length === 0) {
@@ -1074,6 +1604,8 @@ $("loginForm").addEventListener("submit", async event => {
       loadStaff()
     ]);
 
+    await loadRoster();
+
   } catch (error) {
     showMessage("loginMessage", error.message);
 
@@ -1116,6 +1648,8 @@ async function initialise() {
     loadSessions(),
     loadStaff()
   ]);
+
+  await loadRoster();
 }
 
 db.auth.onAuthStateChange((event) => {
