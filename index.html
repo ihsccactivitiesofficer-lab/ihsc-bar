@@ -46,7 +46,7 @@
 
     input {
       width: 100%;
-      padding: 12px;
+      padding: 14px;
       border: 1px solid #d1d5db;
       border-radius: 7px;
       font-size: 16px;
@@ -92,6 +92,80 @@
     .error {
       background: #fef2f2;
       color: #991b1b;
+    }
+
+    /* Original IHSC green login and password design */
+
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 16px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 840px;
+      background: white;
+      border-radius: 30px;
+      padding: 64px 56px;
+      box-shadow: 0 12px 35px rgba(0,0,0,.06);
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 52px;
+    }
+
+    .brand h1 {
+      color: #17623a;
+      font-size: 64px;
+      font-weight: 800;
+      margin: 0 0 14px;
+    }
+
+    .brand p {
+      color: #6b7280;
+      font-size: 30px;
+      margin: 0;
+    }
+
+    .auth-card h2 {
+      font-size: 30px;
+      margin-bottom: 12px;
+    }
+
+    .auth-card label {
+      font-size: 17px;
+      margin-top: 22px;
+    }
+
+    .auth-card input {
+      padding: 17px;
+      font-size: 18px;
+      border: 1px solid #d1d5db;
+      border-radius: 9px;
+    }
+
+    .green-button {
+      display: block;
+      width: 100%;
+      background: #176b3b;
+      color: white;
+      font-size: 24px;
+      padding: 23px;
+      border-radius: 12px;
+      margin-top: 34px;
+    }
+
+    .green-button:hover {
+      background: #12562f;
+    }
+
+    .auth-card .muted {
+      font-size: 16px;
+      line-height: 1.5;
     }
 
     .event-card, .roster-card {
@@ -160,18 +234,49 @@
 
     @media (max-width: 600px) {
       .panel { padding: 18px; }
+
+      .auth-card {
+        padding: 38px 24px;
+        border-radius: 20px;
+      }
+
+      .brand {
+        margin-bottom: 38px;
+      }
+
+      .brand h1 {
+        font-size: 44px;
+      }
+
+      .brand p {
+        font-size: 21px;
+      }
+
+      .auth-card h2 {
+        font-size: 24px;
+      }
+
+      .green-button {
+        font-size: 20px;
+        padding: 19px;
+      }
+
       .topbar { align-items: flex-start; }
     }
   </style>
 </head>
 
 <body>
-  <main class="container">
 
-    <!-- LOGIN -->
-    <section id="loginScreen" class="panel">
-      <h1>IHSC Bar System</h1>
-      <p class="muted">Staff login</p>
+  <!-- LOGIN -->
+  <section id="loginScreen" class="auth-container">
+    <div class="auth-card">
+      <div class="brand">
+        <h1>IHSC Bar</h1>
+        <p>Digital Drink Card System</p>
+      </div>
+
+      <h2>Staff Login</h2>
 
       <form id="loginForm">
         <label for="email">Email address</label>
@@ -180,16 +285,27 @@
         <label for="password">Password</label>
         <input id="password" type="password" autocomplete="current-password" required>
 
-        <button id="loginButton" type="submit">Log in</button>
+        <button id="loginButton" class="green-button" type="submit">
+          Log In
+        </button>
       </form>
 
       <div id="loginMessage" class="message hidden"></div>
-    </section>
+    </div>
+  </section>
 
-    <!-- FIRST LOGIN PASSWORD CHANGE -->
-    <section id="passwordScreen" class="panel hidden">
-      <h1>Change your password</h1>
-      <p>Your account requires you to set a new password before continuing.</p>
+  <!-- FIRST LOGIN PASSWORD CHANGE -->
+  <section id="passwordScreen" class="auth-container hidden">
+    <div class="auth-card">
+      <div class="brand">
+        <h1>IHSC Bar</h1>
+        <p>Digital Drink Card System</p>
+      </div>
+
+      <h2>Change Your Password</h2>
+      <p class="muted">
+        Your account requires you to set a new password before continuing.
+      </p>
 
       <form id="passwordForm">
         <label for="newPassword">New password</label>
@@ -202,63 +318,68 @@
 
         <p class="muted">Your password must be at least 12 characters long.</p>
 
-        <button id="passwordButton" type="submit">Save new password</button>
+        <button id="passwordButton" class="green-button" type="submit">
+          Save New Password
+        </button>
       </form>
 
       <div id="passwordMessage" class="message hidden"></div>
-    </section>
+    </div>
+  </section>
 
-    <!-- STAFF DASHBOARD -->
-    <section id="dashboardScreen" class="hidden">
-      <div class="panel">
-        <div class="topbar">
-          <div>
-            <h1>Staff Dashboard</h1>
-            <p id="welcomeMessage" class="muted"></p>
-          </div>
-          <div>
-            <button id="refreshButton" class="secondary" type="button">Refresh</button>
-            <button id="logoutButton" type="button">Log out</button>
-          </div>
+  <!-- STAFF DASHBOARD -->
+  <main id="dashboardScreen" class="container hidden">
+
+    <div class="panel">
+      <div class="topbar">
+        <div>
+          <h1>Staff Dashboard</h1>
+          <p id="welcomeMessage" class="muted"></p>
+        </div>
+
+        <div>
+          <button id="refreshButton" class="secondary" type="button">Refresh</button>
+          <button id="logoutButton" type="button">Log out</button>
         </div>
       </div>
+    </div>
 
-      <div class="panel">
-        <h2>Events</h2>
-        <p class="muted">
-          Upcoming events and events that are currently running.
-        </p>
-        <div id="eventsList">
-          <p class="muted">Loading events...</p>
-        </div>
+    <div class="panel">
+      <h2>Events</h2>
+      <p class="muted">
+        Upcoming events and events that are currently running.
+      </p>
+      <div id="eventsList">
+        <p class="muted">Loading events...</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Shared Staff Rosters</h2>
+      <p class="muted">
+        View the Card Seller and Bartender rosters for upcoming and current events.
+      </p>
+
+      <div class="notice">
+        Shift times are displayed in Melbourne time (AEST/AEDT).
+        Daylight saving changes are handled automatically.
       </div>
 
-      <div class="panel">
-        <h2>Shared Staff Rosters</h2>
-        <p class="muted">
-          View the Card Seller and Bartender rosters for upcoming and current events.
-        </p>
-        <div class="notice">
-          Shift times are displayed in Melbourne time (AEST/AEDT).
-          Daylight saving changes are handled automatically.
-        </div>
-        <div id="rostersList" style="margin-top:16px">
-          <p class="muted">Loading rosters...</p>
-        </div>
+      <div id="rostersList" style="margin-top:16px">
+        <p class="muted">Loading rosters...</p>
       </div>
+    </div>
 
-      <div class="panel">
-        <h2>Shift access</h2>
-        <p class="muted">
-          Your operational shift access will be available here once the shift
-          access screen is added. Access will only be permitted during your
-          rostered shift.
-        </p>
-      </div>
+    <div class="panel">
+      <h2>Shift access</h2>
+      <p class="muted">
+        Your operational shift access will be available here once the shift
+        access screen is added. Access will only be permitted during your
+        rostered shift.
+      </p>
+    </div>
 
-      <div id="dashboardMessage" class="message hidden"></div>
-    </section>
-
+    <div id="dashboardMessage" class="message hidden"></div>
   </main>
 
 <script>
@@ -311,7 +432,6 @@
   function formatEventDate(dateString) {
     if (!dateString) return '';
 
-    // Treat database date values as calendar dates, not UTC timestamps.
     const parts = dateString.split('-').map(Number);
     if (parts.length !== 3 || parts.some(Number.isNaN)) return dateString;
 
@@ -544,19 +664,12 @@
       ['card_seller', 'bartender'].forEach(role => {
         const staffForRole = event.staff
           .filter(person => person.role === role)
-          .sort((a, b) => {
-            return new Date(a.starts_at) - new Date(b.starts_at);
-          });
+          .sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
 
-        const heading = makeElement('div', 'roster-role', roleLabel(role));
-        card.appendChild(heading);
+        card.appendChild(makeElement('div', 'roster-role', roleLabel(role)));
 
         if (!staffForRole.length) {
-          card.appendChild(makeElement(
-            'p',
-            'muted',
-            'No staff rostered.'
-          ));
+          card.appendChild(makeElement('p', 'muted', 'No staff rostered.'));
           return;
         }
 
@@ -590,7 +703,7 @@
 
     const button = document.getElementById('loginButton');
     button.disabled = true;
-    button.textContent = 'Logging in...';
+    button.textContent = 'Logging In...';
 
     const email = document.getElementById('email').value.trim();
     const password = document.getElementById('password').value;
@@ -610,7 +723,7 @@
       showMessage(loginMessage, error.message || 'Login failed.', true);
     } finally {
       button.disabled = false;
-      button.textContent = 'Log in';
+      button.textContent = 'Log In';
     }
   });
 
@@ -661,7 +774,7 @@
       );
     } finally {
       button.disabled = false;
-      button.textContent = 'Save new password';
+      button.textContent = 'Save New Password';
     }
   });
 
@@ -702,7 +815,6 @@
     }
   });
 
-  // Avoid making Supabase requests from inside the auth state callback.
   supabaseClient.auth.onAuthStateChange(event => {
     if (event === 'SIGNED_OUT') {
       currentProfile = null;
@@ -710,7 +822,6 @@
     }
   });
 
-  // Check whether the staff member already has an active login.
   checkStaffProfile();
 </script>
 </body>
