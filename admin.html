@@ -1,0 +1,423 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IHSC Bar | Administrator</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f4f8;
+  color: #172033;
+}
+
+header {
+  background: #142b46;
+  color: white;
+  padding: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header h1 { margin: 0; font-size: 21px; }
+
+main {
+  max-width: 1100px;
+  margin: 35px auto;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px #00000010;
+  margin-bottom: 22px;
+}
+
+.login {
+  max-width: 420px;
+  margin: 65px auto;
+}
+
+input {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 12px 0;
+  border: 1px solid #ccd3dd;
+  border-radius: 7px;
+  font-size: 16px;
+}
+
+button {
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 7px;
+  background: #174c78;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+button.danger { background: #b83232; }
+
+.secondary { background: #526477; }
+
+.hidden { display: none !important; }
+
+.message {
+  margin-top: 15px;
+  color: #b83232;
+  white-space: pre-wrap;
+}
+
+.success { color: #167443; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 750px;
+}
+
+th, td {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid #e4e8ee;
+  font-size: 14px;
+}
+
+th { background: #f5f7fa; }
+
+.table-wrap { overflow-x: auto; }
+
+.status {
+  font-weight: bold;
+  text-transform: capitalize;
+}
+
+.status.active { color: #16834b; }
+.status.expired { color: #a36a00; }
+.status.revoked { color: #b83232; }
+
+.small { color: #66758a; font-size: 13px; }
+
+@media(max-width:600px) {
+  main { margin: 15px auto; padding: 12px; }
+  .card { padding: 17px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>IHSC BAR | ADMIN</h1>
+  <button id="logoutBtn" class="secondary hidden">Log out</button>
+</header>
+
+<main>
+
+<section id="loginSection" class="card login">
+  <h2>Administrator Login</h2>
+  <p class="small">Sign in using your administrator account.</p>
+
+  <form id="loginForm">
+    <input
+      id="email"
+      type="email"
+      placeholder="Email address"
+      autocomplete="username"
+      required
+    >
+
+    <input
+      id="password"
+      type="password"
+      placeholder="Password"
+      autocomplete="current-password"
+      required
+    >
+
+    <button id="loginBtn" type="submit" style="width:100%">
+      Log in
+    </button>
+  </form>
+
+  <div id="loginMessage" class="message"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+
+  <div class="card">
+    <h2>Administrator Dashboard</h2>
+    <p>Welcome to the IHSC Bar management system.</p>
+    <p class="small" id="accountEmail"></p>
+  </div>
+
+  <div class="card">
+    <h2>Staff Sessions</h2>
+    <p class="small">
+      View staff devices and manage active shift sessions.
+    </p>
+
+    <button id="refreshBtn">Refresh sessions</button>
+
+    <div id="sessionMessage" class="message"></div>
+
+    <div class="table-wrap" style="margin-top:20px">
+      <table>
+        <thead>
+          <tr>
+            <th>Staff member</th>
+            <th>Email</th>
+            <th>Event</th>
+            <th>Role</th>
+            <th>Started</th>
+            <th>Expires</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="sessionsBody">
+          <tr><td colspan="8">Loading sessions...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Staff Management</h2>
+    <p>
+      Staff account creation and management will be connected
+      in the next development stage.
+    </p>
+  </div>
+
+</section>
+
+</main>
+
+<script>
+const SUPABASE_URL =
+  "https://smypbibuekrnslzcxooj.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_Njh8VlRXH38t6RFXrrmtQQ_hZ3GgiUs";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function showMessage(id, message, success = false) {
+  $(id).textContent = message;
+  $(id).className = success
+    ? "message success"
+    : "message";
+}
+
+function showDashboard(email) {
+  $("loginSection").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  $("accountEmail").textContent = email || "";
+}
+
+function showLogin() {
+  $("loginSection").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  $("logoutBtn").classList.add("hidden");
+}
+
+async function loadSessions() {
+  $("refreshBtn").disabled = true;
+  $("sessionsBody").innerHTML =
+    '<tr><td colspan="8">Loading...</td></tr>';
+
+  showMessage("sessionMessage", "");
+
+  try {
+    const { data, error } = await db.rpc(
+      "admin_list_staff_sessions"
+    );
+
+    if (error) throw error;
+
+    $("sessionsBody").innerHTML = "";
+
+    if (!data || data.length === 0) {
+      $("sessionsBody").innerHTML =
+        '<tr><td colspan="8">No staff sessions found.</td></tr>';
+      return;
+    }
+
+    data.forEach(session => {
+      const tr = document.createElement("tr");
+
+      const started = session.started_at
+        ? new Date(session.started_at).toLocaleString()
+        : "-";
+
+      const expires = session.expires_at
+        ? new Date(session.expires_at).toLocaleString()
+        : "-";
+
+      const status = session.session_status;
+
+      tr.innerHTML = `
+        <td>${escapeHTML(session.staff_name)}</td>
+        <td>${escapeHTML(session.staff_email || "-")}</td>
+        <td>${escapeHTML(session.event_name)}</td>
+        <td>${escapeHTML(session.role)}</td>
+        <td>${escapeHTML(started)}</td>
+        <td>${escapeHTML(expires)}</td>
+        <td class="status ${escapeHTML(status)}">
+          ${escapeHTML(status)}
+        </td>
+        <td>
+          ${status === "active"
+            ? `<button class="danger revoke-btn"
+                data-id="${escapeHTML(session.session_id)}">
+                Revoke
+              </button>`
+            : "-"}
+        </td>
+      `;
+
+      $("sessionsBody").appendChild(tr);
+    });
+
+  } catch (error) {
+    showMessage(
+      "sessionMessage",
+      "Could not load sessions: " + error.message
+    );
+
+    $("sessionsBody").innerHTML =
+      '<tr><td colspan="8">Unable to load sessions.</td></tr>';
+
+  } finally {
+    $("refreshBtn").disabled = false;
+  }
+}
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  $("loginBtn").disabled = true;
+  showMessage("loginMessage", "Signing in...");
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("password").value
+    });
+
+    if (error) throw error;
+
+    showDashboard(data.user.email);
+    $("password").value = "";
+
+    await loadSessions();
+
+  } catch (error) {
+    showMessage("loginMessage", error.message);
+
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+});
+
+$("refreshBtn").addEventListener("click", loadSessions);
+
+$("sessionsBody").addEventListener("click", async event => {
+  const button = event.target.closest(".revoke-btn");
+
+  if (!button) return;
+
+  if (!confirm("Revoke this staff session?")) return;
+
+  button.disabled = true;
+
+  try {
+    const { error } = await db.rpc(
+      "admin_revoke_staff_session",
+      { p_session_id: button.dataset.id }
+    );
+
+    if (error) throw error;
+
+    showMessage(
+      "sessionMessage",
+      "Staff session revoked successfully.",
+      true
+    );
+
+    await loadSessions();
+
+  } catch (error) {
+    showMessage("sessionMessage", error.message);
+    button.disabled = false;
+  }
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    showMessage("sessionMessage", error.message);
+    return;
+  }
+
+  showLogin();
+});
+
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    showLogin();
+  }
+});
+
+async function initialise() {
+  const { data, error } = await db.auth.getSession();
+
+  if (error || !data.session) {
+    showLogin();
+    return;
+  }
+
+  showDashboard(data.session.user.email);
+  await loadSessions();
+}
+
+initialise();
+</script>
+
+</body>
+</html>
