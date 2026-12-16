@@ -3,532 +3,715 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>IHSC Bar – Staff Login</title>
+  <title>IHSC Bar System</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
       background: #f3f4f6;
-      font-family: Arial, sans-serif;
       color: #1f2937;
+      font-family: Arial, sans-serif;
     }
 
     .container {
-      background: white;
-      padding: 36px 28px;
-      border-radius: 16px;
       width: 100%;
-      max-width: 420px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
     }
 
-    h1 {
-      color: #14532d;
-      text-align: center;
-      margin: 0 0 8px;
+    .panel {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
     }
 
-    .subtitle {
-      text-align: center;
-      margin: 0 0 28px;
-      color: #6b7280;
-    }
+    h1, h2, h3 { margin-top: 0; }
+    h1 { font-size: 26px; }
+    h2 { font-size: 20px; margin-bottom: 16px; }
+    h3 { font-size: 16px; margin-bottom: 10px; }
 
     label {
       display: block;
       font-weight: bold;
-      margin: 16px 0 7px;
+      margin: 14px 0 6px;
     }
 
     input {
       width: 100%;
-      padding: 13px;
+      padding: 12px;
       border: 1px solid #d1d5db;
-      border-radius: 8px;
+      border-radius: 7px;
       font-size: 16px;
     }
 
     button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 22px;
-      background: #166534;
-      color: white;
       border: 0;
-      border-radius: 8px;
-      font-size: 16px;
+      border-radius: 7px;
+      padding: 12px 18px;
+      background: #1f4e79;
+      color: white;
+      font-size: 15px;
       font-weight: bold;
       cursor: pointer;
+      margin-top: 16px;
     }
 
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
+    button:hover { background: #173b5c; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+
+    .secondary {
+      background: #4b5563;
+    }
+
+    .secondary:hover { background: #374151; }
+
+    .hidden { display: none !important; }
+
+    .muted {
+      color: #6b7280;
+      font-size: 14px;
     }
 
     .message {
-      margin-top: 18px;
+      margin-top: 14px;
       padding: 12px;
-      border-radius: 8px;
-      display: none;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
+      border-radius: 7px;
+      background: #eff6ff;
+      color: #1e40af;
+      white-space: pre-wrap;
     }
 
     .error {
-      display: block;
-      background: #fee2e2;
+      background: #fef2f2;
       color: #991b1b;
     }
 
-    .success {
-      display: block;
+    .event-card, .roster-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 9px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .event-card:last-child,
+    .roster-card:last-child { margin-bottom: 0; }
+
+    .status {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #e5e7eb;
+      color: #374151;
+      margin-top: 6px;
+    }
+
+    .status.open {
       background: #dcfce7;
       color: #166534;
     }
 
-    .hidden {
-      display: none;
+    .status.published {
+      background: #dbeafe;
+      color: #1e40af;
     }
 
-    .hint {
-      color: #6b7280;
-      font-size: 13px;
-      line-height: 1.5;
-      margin-top: 10px;
+    .roster-row {
+      padding: 10px 0;
+      border-top: 1px solid #e5e7eb;
+      font-size: 14px;
+    }
+
+    .roster-row:first-of-type { border-top: 0; }
+
+    .roster-role {
+      font-weight: bold;
+      margin: 12px 0 4px;
+      color: #1f4e79;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar button { margin-top: 0; }
+
+    .notice {
+      background: #f9fafb;
+      border-left: 4px solid #1f4e79;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #4b5563;
+    }
+
+    @media (max-width: 600px) {
+      .panel { padding: 18px; }
+      .topbar { align-items: flex-start; }
     }
   </style>
 </head>
 
 <body>
-
   <main class="container">
 
-    <h1>IHSC Bar</h1>
-    <p class="subtitle">Digital Drink Card System</p>
-
-    <!-- STAFF LOGIN -->
-
-    <section id="loginSection">
-
-      <h2>Staff Login</h2>
+    <!-- LOGIN -->
+    <section id="loginScreen" class="panel">
+      <h1>IHSC Bar System</h1>
+      <p class="muted">Staff login</p>
 
       <form id="loginForm">
-
         <label for="email">Email address</label>
-        <input
-          id="email"
-          type="email"
-          autocomplete="username"
-          required
-        >
+        <input id="email" type="email" autocomplete="username" required>
 
         <label for="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          autocomplete="current-password"
-          required
-        >
+        <input id="password" type="password" autocomplete="current-password" required>
 
-        <button id="loginButton" type="submit">
-          Log In
-        </button>
-
+        <button id="loginButton" type="submit">Log in</button>
       </form>
 
+      <div id="loginMessage" class="message hidden"></div>
     </section>
 
     <!-- FIRST LOGIN PASSWORD CHANGE -->
-
-    <section id="passwordSection" class="hidden">
-
-      <h2>Set Your New Password</h2>
-
-      <p>
-        Your temporary password must be changed before you can use
-        the staff system.
-      </p>
+    <section id="passwordScreen" class="panel hidden">
+      <h1>Change your password</h1>
+      <p>Your account requires you to set a new password before continuing.</p>
 
       <form id="passwordForm">
-
         <label for="newPassword">New password</label>
-        <input
-          id="newPassword"
-          type="password"
-          autocomplete="new-password"
-          minlength="12"
-          maxlength="128"
-          required
-        >
+        <input id="newPassword" type="password"
+          autocomplete="new-password" minlength="12" maxlength="128" required>
 
         <label for="confirmPassword">Confirm new password</label>
-        <input
-          id="confirmPassword"
-          type="password"
-          autocomplete="new-password"
-          minlength="12"
-          maxlength="128"
-          required
-        >
+        <input id="confirmPassword" type="password"
+          autocomplete="new-password" minlength="12" maxlength="128" required>
 
-        <p class="hint">
-          Your password must be at least 12 characters long.
-        </p>
+        <p class="muted">Your password must be at least 12 characters long.</p>
 
-        <button id="passwordButton" type="submit">
-          Change Password
-        </button>
-
+        <button id="passwordButton" type="submit">Save new password</button>
       </form>
 
+      <div id="passwordMessage" class="message hidden"></div>
     </section>
 
-    <!-- STAFF DASHBOARD PLACEHOLDER -->
+    <!-- STAFF DASHBOARD -->
+    <section id="dashboardScreen" class="hidden">
+      <div class="panel">
+        <div class="topbar">
+          <div>
+            <h1>Staff Dashboard</h1>
+            <p id="welcomeMessage" class="muted"></p>
+          </div>
+          <div>
+            <button id="refreshButton" class="secondary" type="button">Refresh</button>
+            <button id="logoutButton" type="button">Log out</button>
+          </div>
+        </div>
+      </div>
 
-    <section id="dashboardSection" class="hidden">
+      <div class="panel">
+        <h2>Events</h2>
+        <p class="muted">
+          Upcoming events and events that are currently running.
+        </p>
+        <div id="eventsList">
+          <p class="muted">Loading events...</p>
+        </div>
+      </div>
 
-      <h2 id="welcomeHeading">Welcome</h2>
+      <div class="panel">
+        <h2>Shared Staff Rosters</h2>
+        <p class="muted">
+          View the Card Seller and Bartender rosters for upcoming and current events.
+        </p>
+        <div class="notice">
+          Shift times are displayed in Melbourne time (AEST/AEDT).
+          Daylight saving changes are handled automatically.
+        </div>
+        <div id="rostersList" style="margin-top:16px">
+          <p class="muted">Loading rosters...</p>
+        </div>
+      </div>
 
-      <p>
-        Your staff account is set up successfully.
-      </p>
+      <div class="panel">
+        <h2>Shift access</h2>
+        <p class="muted">
+          Your operational shift access will be available here once the shift
+          access screen is added. Access will only be permitted during your
+          rostered shift.
+        </p>
+      </div>
 
-      <p>
-        The staff event and roster dashboard will appear here
-        in the next stage.
-      </p>
-
-      <button id="logoutButton" type="button">
-        Log Out
-      </button>
-
+      <div id="dashboardMessage" class="message hidden"></div>
     </section>
-
-    <!-- MESSAGES -->
-
-    <div
-      id="message"
-      class="message"
-      role="alert"
-      aria-live="polite"
-    ></div>
 
   </main>
 
-  <script>
+<script>
+  const SUPABASE_URL = 'https://smypbibuekrnslzcxooj.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_Njh8VlRXH38t6RFXrrmtQQ_hZ3GgiUs';
 
-    // SUPABASE CONNECTION
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
 
-    const SUPABASE_URL =
-      "https://smypbibuekrnslzcxooj.supabase.co";
+  const MELBOURNE_TIME_ZONE = 'Australia/Melbourne';
 
-    const SUPABASE_KEY =
-      "sb_publishable_Njh8VlRXH38t6RFXrrmtQQ_hZ3GgiUs";
+  const loginScreen = document.getElementById('loginScreen');
+  const passwordScreen = document.getElementById('passwordScreen');
+  const dashboardScreen = document.getElementById('dashboardScreen');
 
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+  const loginMessage = document.getElementById('loginMessage');
+  const passwordMessage = document.getElementById('passwordMessage');
+  const dashboardMessage = document.getElementById('dashboardMessage');
 
-    // PAGE ELEMENTS
+  let currentProfile = null;
 
-    const loginSection =
-      document.getElementById("loginSection");
+  function showScreen(screen) {
+    loginScreen.classList.add('hidden');
+    passwordScreen.classList.add('hidden');
+    dashboardScreen.classList.add('hidden');
+    screen.classList.remove('hidden');
+  }
 
-    const passwordSection =
-      document.getElementById("passwordSection");
+  function showMessage(element, message, isError = false) {
+    element.textContent = message;
+    element.classList.remove('hidden', 'error');
+    if (isError) element.classList.add('error');
+  }
 
-    const dashboardSection =
-      document.getElementById("dashboardSection");
+  function clearMessage(element) {
+    element.textContent = '';
+    element.classList.add('hidden');
+    element.classList.remove('error');
+  }
 
-    const message =
-      document.getElementById("message");
+  function makeElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
 
-    // MESSAGE FUNCTIONS
+  function formatEventDate(dateString) {
+    if (!dateString) return '';
 
-    function showMessage(text, type = "error") {
-      message.textContent = text;
-      message.className = "message " + type;
+    // Treat database date values as calendar dates, not UTC timestamps.
+    const parts = dateString.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return dateString;
+
+    const date = new Date(parts[0], parts[1] - 1, parts[2]);
+
+    return date.toLocaleDateString('en-AU', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+
+  function formatShiftTime(timestamp) {
+    if (!timestamp) return 'Time unavailable';
+
+    const date = new Date(timestamp);
+    if (Number.isNaN(date.getTime())) return 'Time unavailable';
+
+    return new Intl.DateTimeFormat('en-AU', {
+      timeZone: MELBOURNE_TIME_ZONE,
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+      timeZoneName: 'short'
+    }).format(date);
+  }
+
+  function formatEventDates(startDate, endDate) {
+    const start = formatEventDate(startDate);
+    const end = endDate ? formatEventDate(endDate) : '';
+
+    if (!end || startDate === endDate) return start;
+    return start + ' – ' + end;
+  }
+
+  function roleLabel(role) {
+    if (role === 'card_seller') return 'Card Sellers';
+    if (role === 'bartender') return 'Bartenders';
+    return role || 'Other staff';
+  }
+
+  async function getMyProfile() {
+    const { data, error } = await supabaseClient.rpc('staff_get_my_profile');
+
+    if (error) throw error;
+
+    const profile = Array.isArray(data) ? data[0] : data;
+
+    if (!profile) {
+      throw new Error('Your staff profile could not be found.');
     }
 
-    function clearMessage() {
-      message.textContent = "";
-      message.className = "message";
-    }
+    return profile;
+  }
 
-    // SHOW ONE SECTION AT A TIME
+  async function checkStaffProfile() {
+    try {
+      const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
 
-    function showSection(section) {
-      loginSection.classList.add("hidden");
-      passwordSection.classList.add("hidden");
-      dashboardSection.classList.add("hidden");
+      if (sessionError) throw sessionError;
 
-      section.classList.remove("hidden");
-
-      clearMessage();
-    }
-
-    // CHECK STAFF ACCOUNT
-
-    async function checkStaffProfile() {
-
-      const {
-        data: { user },
-        error: userError
-      } = await supabaseClient.auth.getUser();
-
-      if (userError || !user) {
-        showSection(loginSection);
+      if (!sessionData.session) {
+        currentProfile = null;
+        showScreen(loginScreen);
         return;
       }
 
-      const { data, error } =
-        await supabaseClient.rpc("staff_get_my_profile");
+      const profile = await getMyProfile();
 
-      if (error) {
-        showSection(loginSection);
-
-        showMessage(
-          "Could not verify your staff account. Please contact the administrator."
-        );
-
-        return;
-      }
-
-      if (
-        !data ||
-        data.length === 0 ||
-        !data[0].active ||
-        data[0].is_admin
-      ) {
-
+      if (!profile.active) {
         await supabaseClient.auth.signOut();
+        throw new Error('Your staff account is inactive. Please contact an administrator.');
+      }
 
-        showSection(loginSection);
+      if (profile.is_admin) {
+        await supabaseClient.auth.signOut();
+        throw new Error('Please use the administrator login page.');
+      }
 
-        showMessage(
-          "This is not an active staff account."
-        );
+      currentProfile = profile;
 
+      if (profile.must_change_password) {
+        showScreen(passwordScreen);
         return;
       }
 
-      // REQUIRE PASSWORD CHANGE
+      await loadDashboard();
 
-      if (data[0].must_change_password) {
-        showSection(passwordSection);
-        return;
-      }
-
-      // SHOW DASHBOARD
-
-      document.getElementById("welcomeHeading").textContent =
-        "Welcome, " + data[0].full_name;
-
-      showSection(dashboardSection);
+    } catch (error) {
+      console.error('Profile check error:', error);
+      currentProfile = null;
+      showScreen(loginScreen);
+      showMessage(loginMessage, error.message || 'Unable to verify your account.', true);
     }
+  }
 
-    // STAFF LOGIN
+  async function loadDashboard() {
+    showScreen(dashboardScreen);
 
-    document.getElementById("loginForm").addEventListener(
-      "submit",
-      async function(event) {
+    document.getElementById('welcomeMessage').textContent =
+      currentProfile && currentProfile.full_name
+        ? 'Welcome, ' + currentProfile.full_name
+        : 'Welcome';
 
-        event.preventDefault();
-
-        clearMessage();
-
-        const button =
-          document.getElementById("loginButton");
-
-        button.disabled = true;
-        button.textContent = "Logging in...";
-
-        try {
-
-          const email =
-            document.getElementById("email").value.trim();
-
-          const password =
-            document.getElementById("password").value;
-
-          const { error } =
-            await supabaseClient.auth.signInWithPassword({
-              email: email,
-              password: password
-            });
-
-          if (error) {
-            showMessage(
-              "Login failed. Please check your email and password."
-            );
-            return;
-          }
-
-          await checkStaffProfile();
-
-        } catch (error) {
-
-          console.error("Login error:", error);
-
-          showMessage(
-            "Something went wrong during login. Please try again."
-          );
-
-        } finally {
-
-          button.disabled = false;
-          button.textContent = "Log In";
-
-        }
-
-      }
+    document.getElementById('eventsList').replaceChildren(
+      makeElement('p', 'muted', 'Loading events...')
     );
 
-    // FIRST LOGIN PASSWORD CHANGE
+    document.getElementById('rostersList').replaceChildren(
+      makeElement('p', 'muted', 'Loading rosters...')
+    );
 
-    document.getElementById("passwordForm").addEventListener(
-      "submit",
-      async function(event) {
+    clearMessage(dashboardMessage);
 
-        event.preventDefault();
+    const results = await Promise.all([
+      supabaseClient.rpc('staff_list_events'),
+      supabaseClient.rpc('staff_list_shared_rosters')
+    ]);
 
-        clearMessage();
+    const eventsResult = results[0];
+    const rostersResult = results[1];
 
-        const newPassword =
-          document.getElementById("newPassword").value;
+    let errors = [];
 
-        const confirmPassword =
-          document.getElementById("confirmPassword").value;
+    if (eventsResult.error) {
+      console.error('Events error:', eventsResult.error);
+      document.getElementById('eventsList').replaceChildren(
+        makeElement('p', 'muted', 'Unable to load events. Please refresh the page.')
+      );
+      errors.push('Events could not be loaded.');
+    } else {
+      renderEvents(eventsResult.data || []);
+    }
 
-        if (
-          newPassword.length < 12 ||
-          newPassword.length > 128
-        ) {
-          showMessage(
-            "Your new password must be between 12 and 128 characters."
-          );
+    if (rostersResult.error) {
+      console.error('Roster error:', rostersResult.error);
+      document.getElementById('rostersList').replaceChildren(
+        makeElement('p', 'muted', 'Unable to load staff rosters. Please refresh the page.')
+      );
+      errors.push('Staff rosters could not be loaded.');
+    } else {
+      renderRosters(rostersResult.data || []);
+    }
+
+    if (errors.length) {
+      showMessage(dashboardMessage, errors.join(' '), true);
+    }
+  }
+
+  function renderEvents(events) {
+    const container = document.getElementById('eventsList');
+    container.replaceChildren();
+
+    if (!events.length) {
+      container.appendChild(
+        makeElement('p', 'muted', 'There are no upcoming or current published events.')
+      );
+      return;
+    }
+
+    events.forEach(event => {
+      const card = makeElement('div', 'event-card');
+      card.appendChild(makeElement('h3', '', event.event_name || 'Untitled event'));
+
+      card.appendChild(makeElement(
+        'p',
+        'muted',
+        formatEventDates(event.start_date, event.end_date)
+      ));
+
+      const status = makeElement(
+        'span',
+        'status ' + (event.event_status || ''),
+        event.event_status
+          ? event.event_status.charAt(0).toUpperCase() + event.event_status.slice(1)
+          : 'Status unavailable'
+      );
+
+      card.appendChild(status);
+
+      card.appendChild(makeElement(
+        'p',
+        '',
+        event.is_rostered
+          ? 'You are rostered for this event.'
+          : 'You are not currently rostered for this event.'
+      ));
+
+      container.appendChild(card);
+    });
+  }
+
+  function renderRosters(rosters) {
+    const container = document.getElementById('rostersList');
+    container.replaceChildren();
+
+    if (!rosters.length) {
+      container.appendChild(
+        makeElement('p', 'muted', 'There are no upcoming or current shared rosters.')
+      );
+      return;
+    }
+
+    const grouped = new Map();
+
+    rosters.forEach(row => {
+      if (!grouped.has(row.event_id)) {
+        grouped.set(row.event_id, {
+          event_name: row.event_name,
+          start_date: row.start_date,
+          end_date: row.end_date,
+          staff: []
+        });
+      }
+
+      grouped.get(row.event_id).staff.push(row);
+    });
+
+    grouped.forEach(event => {
+      const card = makeElement('div', 'roster-card');
+
+      card.appendChild(makeElement('h3', '', event.event_name || 'Untitled event'));
+      card.appendChild(makeElement(
+        'p',
+        'muted',
+        formatEventDates(event.start_date, event.end_date)
+      ));
+
+      ['card_seller', 'bartender'].forEach(role => {
+        const staffForRole = event.staff
+          .filter(person => person.role === role)
+          .sort((a, b) => {
+            return new Date(a.starts_at) - new Date(b.starts_at);
+          });
+
+        const heading = makeElement('div', 'roster-role', roleLabel(role));
+        card.appendChild(heading);
+
+        if (!staffForRole.length) {
+          card.appendChild(makeElement(
+            'p',
+            'muted',
+            'No staff rostered.'
+          ));
           return;
         }
 
-        if (newPassword !== confirmPassword) {
-          showMessage(
-            "The passwords do not match."
-          );
-          return;
+        staffForRole.forEach(person => {
+          const row = makeElement('div', 'roster-row');
+
+          row.appendChild(makeElement(
+            'strong',
+            '',
+            person.staff_name || 'Staff member'
+          ));
+
+          row.appendChild(makeElement(
+            'div',
+            'muted',
+            formatShiftTime(person.starts_at) + ' – ' +
+            formatShiftTime(person.ends_at)
+          ));
+
+          card.appendChild(row);
+        });
+      });
+
+      container.appendChild(card);
+    });
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    clearMessage(loginMessage);
+
+    const button = document.getElementById('loginButton');
+    button.disabled = true;
+    button.textContent = 'Logging in...';
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    try {
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      await checkStaffProfile();
+
+    } catch (error) {
+      console.error('Login error:', error);
+      showMessage(loginMessage, error.message || 'Login failed.', true);
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Log in';
+    }
+  });
+
+  document.getElementById('passwordForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    clearMessage(passwordMessage);
+
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    if (newPassword.length < 12 || newPassword.length > 128) {
+      showMessage(passwordMessage, 'Your password must be between 12 and 128 characters.', true);
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      showMessage(passwordMessage, 'The passwords do not match.', true);
+      return;
+    }
+
+    const button = document.getElementById('passwordButton');
+    button.disabled = true;
+    button.textContent = 'Saving...';
+
+    try {
+      const { error } = await supabaseClient.functions.invoke(
+        'staff-change-password',
+        {
+          body: { new_password: newPassword }
         }
+      );
 
-        const button =
-          document.getElementById("passwordButton");
+      if (error) throw error;
 
-        button.disabled = true;
-        button.textContent = "Changing password...";
+      document.getElementById('newPassword').value = '';
+      document.getElementById('confirmPassword').value = '';
 
-        try {
+      showMessage(passwordMessage, 'Password updated successfully. Loading your dashboard...');
 
-          const {
-            data,
-            error
-          } = await supabaseClient.functions.invoke(
-            "staff-change-password",
-            {
-              body: {
-                new_password: newPassword
-              }
-            }
-          );
+      await checkStaffProfile();
 
-          if (error || !data || !data.success) {
+    } catch (error) {
+      console.error('Password change error:', error);
+      showMessage(
+        passwordMessage,
+        error.message || 'Unable to change your password. Please try again.',
+        true
+      );
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Save new password';
+    }
+  });
 
-            showMessage(
-              data?.error ||
-              error?.message ||
-              "Password change failed. Please try again."
-            );
+  document.getElementById('refreshButton').addEventListener('click', async () => {
+    const button = document.getElementById('refreshButton');
+    button.disabled = true;
+    button.textContent = 'Refreshing...';
 
-            return;
-          }
+    try {
+      await loadDashboard();
+    } catch (error) {
+      console.error('Dashboard refresh error:', error);
+      showMessage(dashboardMessage, 'Unable to refresh the dashboard. Please try again.', true);
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Refresh';
+    }
+  });
 
-          document.getElementById("newPassword").value = "";
-          document.getElementById("confirmPassword").value = "";
+  document.getElementById('logoutButton').addEventListener('click', async () => {
+    const button = document.getElementById('logoutButton');
+    button.disabled = true;
 
-          await checkStaffProfile();
+    try {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) throw error;
 
-          if (!passwordSection.classList.contains("hidden")) {
+      currentProfile = null;
+      showScreen(loginScreen);
+      document.getElementById('password').value = '';
+      clearMessage(loginMessage);
 
-            showMessage(
-              "Your password changed, but your account still needs verification."
-            );
+    } catch (error) {
+      console.error('Logout error:', error);
+      showMessage(dashboardMessage, 'Unable to log out. Please try again.', true);
+    } finally {
+      button.disabled = false;
+    }
+  });
 
-          } else {
+  // Avoid making Supabase requests from inside the auth state callback.
+  supabaseClient.auth.onAuthStateChange(event => {
+    if (event === 'SIGNED_OUT') {
+      currentProfile = null;
+      showScreen(loginScreen);
+    }
+  });
 
-            showMessage(
-              "Your password has been changed successfully.",
-              "success"
-            );
-
-          }
-
-        } catch (error) {
-
-          console.error("Password change error:", error);
-
-          showMessage(
-            "Something went wrong while changing your password."
-          );
-
-        } finally {
-
-          button.disabled = false;
-          button.textContent = "Change Password";
-
-        }
-
-      }
-    );
-
-    // LOGOUT
-
-    document.getElementById("logoutButton").addEventListener(
-      "click",
-      async function() {
-
-        await supabaseClient.auth.signOut();
-
-        showSection(loginSection);
-
-      }
-    );
-
-    // HANDLE SIGNED OUT SESSIONS
-
-    supabaseClient.auth.onAuthStateChange(
-      function(event, session) {
-
-        if (event === "SIGNED_OUT") {
-          showSection(loginSection);
-        }
-
-      }
-    );
-
-    // CHECK EXISTING LOGIN ON PAGE LOAD
-
-    checkStaffProfile();
-
-  </script>
-
+  // Check whether the staff member already has an active login.
+  checkStaffProfile();
+</script>
 </body>
 </html>
