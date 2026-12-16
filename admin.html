@@ -66,6 +66,7 @@ button {
   color: white;
   cursor: pointer;
   font-size: 14px;
+  margin: 3px;
 }
 
 button:disabled {
@@ -76,6 +77,7 @@ button:disabled {
 button.danger { background: #b83232; }
 button.success-btn { background: #167443; }
 .secondary { background: #526477; }
+.edit-btn { background: #526477; }
 
 .hidden { display: none !important; }
 
@@ -113,6 +115,10 @@ th { background: #f5f7fa; }
 .status.expired { color: #a36a00; }
 .status.revoked { color: #b83232; }
 .status.inactive { color: #b83232; }
+.status.draft { color: #66758a; }
+.status.published { color: #174c78; }
+.status.open { color: #167443; }
+.status.closed { color: #b83232; }
 
 .small { color: #66758a; font-size: 13px; }
 
@@ -130,6 +136,12 @@ th { background: #f5f7fa; }
 }
 
 .form-grid input { margin-top: 7px; }
+
+hr {
+  border: 0;
+  border-top: 1px solid #e4e8ee;
+  margin: 28px 0;
+}
 
 @media(max-width:650px) {
   main { margin: 15px auto; padding: 12px; }
@@ -175,6 +187,76 @@ th { background: #f5f7fa; }
     <h2>Administrator Dashboard</h2>
     <p>Welcome to the IHSC Bar management system.</p>
     <p class="small" id="accountEmail"></p>
+  </div>
+
+  <!-- EVENT MANAGEMENT -->
+
+  <div class="card">
+    <h2>Event Management</h2>
+    <p class="small">
+      Create events and manage their dates and status.
+    </p>
+
+    <h3 id="eventFormHeading">Create New Event</h3>
+
+    <form id="eventForm">
+      <div class="form-grid">
+
+        <div>
+          <label for="eventName">Event name</label>
+          <input id="eventName" type="text"
+            placeholder="e.g. Annual Dinner"
+            minlength="2" maxlength="150" required>
+        </div>
+
+        <div>
+          <label for="eventStartDate">Start date</label>
+          <input id="eventStartDate" type="date" required>
+        </div>
+
+        <div>
+          <label for="eventEndDate">End date (optional)</label>
+          <input id="eventEndDate" type="date">
+        </div>
+
+      </div>
+
+      <button id="saveEventBtn" type="submit">
+        Create Event
+      </button>
+
+      <button id="cancelEditBtn" type="button"
+        class="secondary hidden">
+        Cancel Edit
+      </button>
+    </form>
+
+    <div id="eventFormMessage" class="message"></div>
+
+    <hr>
+
+    <h3>Existing Events</h3>
+
+    <button id="refreshEventsBtn">Refresh events</button>
+
+    <div id="eventMessage" class="message"></div>
+
+    <div class="table-wrap" style="margin-top:20px">
+      <table>
+        <thead>
+          <tr>
+            <th>Event name</th>
+            <th>Start date</th>
+            <th>End date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="eventsBody">
+          <tr><td colspan="5">Loading events...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
   <!-- STAFF SESSIONS -->
@@ -259,7 +341,7 @@ th { background: #f5f7fa; }
 
     <div id="staffFormMessage" class="message"></div>
 
-    <hr style="border:0;border-top:1px solid #e4e8ee;margin:28px 0">
+    <hr>
 
     <h3>Existing Staff Members</h3>
 
@@ -352,6 +434,301 @@ async function verifyAdministrator() {
 
   return true;
 }
+
+// EVENT MANAGEMENT
+
+let editingEventId = null;
+let currentEvents = [];
+
+function resetEventForm() {
+  editingEventId = null;
+  $("eventForm").reset();
+  $("eventFormHeading").textContent = "Create New Event";
+  $("saveEventBtn").textContent = "Create Event";
+  $("cancelEditBtn").classList.add("hidden");
+}
+
+function formatDate(value) {
+  if (!value) return "-";
+
+  const parts = String(value).slice(0, 10).split("-");
+  if (parts.length !== 3) return value;
+
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function editEvent(eventId) {
+  const event = currentEvents.find(
+    item => item.event_id === eventId
+  );
+
+  if (!event) return;
+
+  editingEventId = event.event_id;
+
+  $("eventName").value = event.event_name || "";
+  $("eventStartDate").value = event.start_date || "";
+  $("eventEndDate").value = event.end_date || "";
+
+  $("eventFormHeading").textContent = "Edit Event";
+  $("saveEventBtn").textContent = "Save Event Changes";
+  $("cancelEditBtn").classList.remove("hidden");
+
+  showMessage(
+    "eventFormMessage",
+    "Editing " + event.event_name + "."
+  );
+
+  $("eventFormHeading").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+async function loadEvents() {
+  $("refreshEventsBtn").disabled = true;
+  $("eventsBody").innerHTML =
+    '<tr><td colspan="5">Loading events...</td></tr>';
+
+  showMessage("eventMessage", "");
+
+  try {
+    const { data, error } = await db.rpc(
+      "admin_list_events"
+    );
+
+    if (error) throw error;
+
+    currentEvents = data || [];
+    $("eventsBody").innerHTML = "";
+
+    if (currentEvents.length === 0) {
+      $("eventsBody").innerHTML =
+        '<tr><td colspan="5">No events found. Create your first event above.</td></tr>';
+      return;
+    }
+
+    currentEvents.forEach(item => {
+      const tr = document.createElement("tr");
+
+      const nameCell = document.createElement("td");
+      nameCell.textContent = item.event_name || "-";
+
+      const startCell = document.createElement("td");
+      startCell.textContent = formatDate(item.start_date);
+
+      const endCell = document.createElement("td");
+      endCell.textContent = formatDate(item.end_date);
+
+      const statusCell = document.createElement("td");
+      statusCell.textContent = item.status || "-";
+      statusCell.className =
+        "status " + String(item.status || "").toLowerCase();
+
+      const actionsCell = document.createElement("td");
+
+      const editButton = document.createElement("button");
+      editButton.textContent = "Edit";
+      editButton.className = "edit-btn";
+      editButton.addEventListener("click", () => {
+        editEvent(item.event_id);
+      });
+      actionsCell.appendChild(editButton);
+
+      const status = String(item.status || "").toLowerCase();
+
+      if (status === "draft") {
+        const publishButton = document.createElement("button");
+        publishButton.textContent = "Publish";
+        publishButton.className = "success-btn";
+        publishButton.addEventListener("click", () => {
+          changeEventStatus(
+            item.event_id,
+            "publish",
+            item.event_name
+          );
+        });
+        actionsCell.appendChild(publishButton);
+      }
+
+      if (status === "published") {
+        const openButton = document.createElement("button");
+        openButton.textContent = "Open";
+        openButton.className = "success-btn";
+        openButton.addEventListener("click", () => {
+          changeEventStatus(
+            item.event_id,
+            "open",
+            item.event_name
+          );
+        });
+        actionsCell.appendChild(openButton);
+      }
+
+      if (status === "open") {
+        const closeButton = document.createElement("button");
+        closeButton.textContent = "Close Event";
+        closeButton.className = "danger";
+        closeButton.addEventListener("click", () => {
+          changeEventStatus(
+            item.event_id,
+            "close",
+            item.event_name
+          );
+        });
+        actionsCell.appendChild(closeButton);
+      }
+
+      tr.append(
+        nameCell,
+        startCell,
+        endCell,
+        statusCell,
+        actionsCell
+      );
+
+      $("eventsBody").appendChild(tr);
+    });
+
+  } catch (error) {
+    showMessage(
+      "eventMessage",
+      "Could not load events: " + error.message
+    );
+
+    $("eventsBody").innerHTML =
+      '<tr><td colspan="5">Unable to load events.</td></tr>';
+
+  } finally {
+    $("refreshEventsBtn").disabled = false;
+  }
+}
+
+$("eventForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const eventName = $("eventName").value.trim();
+  const startDate = $("eventStartDate").value;
+  const endDate = $("eventEndDate").value || null;
+
+  if (endDate && endDate < startDate) {
+    showMessage(
+      "eventFormMessage",
+      "The end date cannot be earlier than the start date."
+    );
+    return;
+  }
+
+  $("saveEventBtn").disabled = true;
+
+  try {
+    let result;
+
+    if (editingEventId) {
+      result = await db.rpc("admin_update_event", {
+        p_event_id: editingEventId,
+        p_event_name: eventName,
+        p_start_date: startDate,
+        p_end_date: endDate
+      });
+    } else {
+      result = await db.rpc("admin_create_event", {
+        p_event_name: eventName,
+        p_start_date: startDate,
+        p_end_date: endDate
+      });
+    }
+
+    if (result.error) throw result.error;
+
+    const wasEditing = Boolean(editingEventId);
+
+    resetEventForm();
+
+    showMessage(
+      "eventFormMessage",
+      wasEditing
+        ? "Event details updated successfully."
+        : "Event created successfully. It has been saved as a Draft.",
+      true
+    );
+
+    await loadEvents();
+
+  } catch (error) {
+    showMessage(
+      "eventFormMessage",
+      "Could not save event: " + error.message
+    );
+
+  } finally {
+    $("saveEventBtn").disabled = false;
+  }
+});
+
+$("cancelEditBtn").addEventListener("click", () => {
+  resetEventForm();
+  showMessage("eventFormMessage", "Editing cancelled.");
+});
+
+async function changeEventStatus(eventId, action, eventName) {
+  let confirmation = "";
+
+  if (action === "publish") {
+    confirmation =
+      `Publish "${eventName}"? Staff will be able to see this event.`;
+  } else if (action === "open") {
+    confirmation =
+      `Open "${eventName}"? This makes the event operationally available.`;
+  } else if (action === "close") {
+    confirmation =
+      `Close "${eventName}"? This may revoke active staff event sessions.`;
+  }
+
+  if (!confirm(confirmation)) return;
+
+  showMessage("eventMessage", "Updating event status...");
+
+  try {
+    let result;
+
+    if (action === "publish") {
+      result = await db.rpc("admin_publish_event", {
+        p_event_id: eventId
+      });
+    } else if (action === "open") {
+      result = await db.rpc("admin_open_event", {
+        p_event_id: eventId
+      });
+    } else if (action === "close") {
+      result = await db.rpc("admin_close_event", {
+        p_event_id: eventId
+      });
+    }
+
+    if (result.error) throw result.error;
+
+    showMessage(
+      "eventMessage",
+      `"${eventName}" has been ${action === "close" ? "closed" : action === "open" ? "opened" : "published"} successfully.`,
+      true
+    );
+
+    await loadEvents();
+
+    if (action === "close") {
+      await loadSessions();
+    }
+
+  } catch (error) {
+    showMessage(
+      "eventMessage",
+      "Could not update event: " + error.message
+    );
+  }
+}
+
+$("refreshEventsBtn").addEventListener("click", loadEvents);
 
 // LOAD STAFF SESSIONS
 
@@ -692,6 +1069,7 @@ $("loginForm").addEventListener("submit", async event => {
     showDashboard(data.user.email);
 
     await Promise.all([
+      loadEvents(),
       loadSessions(),
       loadStaff()
     ]);
@@ -734,6 +1112,7 @@ async function initialise() {
   showDashboard(data.session.user.email);
 
   await Promise.all([
+    loadEvents(),
     loadSessions(),
     loadStaff()
   ]);
