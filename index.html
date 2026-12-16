@@ -1,17 +1,21 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>IHSC Bar System</title>
+  <title>IHSC Bar – Staff Login</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    * { box-sizing: border-box; }
+
     body {
       margin: 0;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 20px;
       background: #f3f4f6;
       font-family: Arial, sans-serif;
       color: #1f2937;
@@ -19,40 +23,319 @@
 
     .container {
       background: white;
-      padding: 40px 28px;
+      padding: 36px 28px;
       border-radius: 16px;
-      text-align: center;
+      width: 100%;
       max-width: 420px;
-      width: 85%;
       box-shadow: 0 4px 20px rgba(0,0,0,0.08);
     }
 
     h1 {
       color: #14532d;
-      margin-bottom: 10px;
+      text-align: center;
+      margin: 0 0 8px;
     }
 
-    p {
-      line-height: 1.6;
+    .subtitle {
+      text-align: center;
+      margin: 0 0 28px;
+      color: #6b7280;
     }
 
-    .status {
-      display: inline-block;
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 16px 0 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 22px;
+      background: #166534;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .message {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 8px;
+      display: none;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .error {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .success {
+      display: block;
       background: #dcfce7;
       color: #166534;
-      padding: 9px 16px;
-      border-radius: 20px;
-      font-size: 14px;
-      margin-top: 12px;
+    }
+
+    .hidden { display: none; }
+
+    .hint {
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 10px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <h1>IHSC Bar</h1>
-    <p>Digital Drink Card System</p>
-    <div class="status">System setup in progress</div>
-    <p>Welcome to the IHSC Bar administration system.</p>
-  </div>
+    <p class="subtitle">Digital Drink Card System</p>
+
+    <section id="loginSection">
+      <h2>Staff Login</h2>
+
+      <form id="loginForm">
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="username"
+          required>
+
+        <label for="password">Password</label>
+        <input id="password" type="password"
+          autocomplete="current-password" required>
+
+        <button id="loginButton" type="submit">Log In</button>
+      </form>
+    </section>
+
+    <section id="passwordSection" class="hidden">
+      <h2>Set Your New Password</h2>
+      <p>Your temporary password must be changed before you can use the staff system.</p>
+
+      <form id="passwordForm">
+        <label for="newPassword">New password</label>
+        <input id="newPassword" type="password"
+          autocomplete="new-password" minlength="12" maxlength="128"
+          required>
+
+        <label for="confirmPassword">Confirm new password</label>
+        <input id="confirmPassword" type="password"
+          autocomplete="new-password" minlength="12" maxlength="128"
+          required>
+
+        <p class="hint">Your password must be at least 12 characters long.</p>
+        <button id="passwordButton" type="submit">Change Password</button>
+      </form>
+    </section>
+
+    <section id="dashboardSection" class="hidden">
+      <h2 id="welcomeHeading">Welcome</h2>
+      <p>Your staff account is set up successfully.</p>
+      <p>The staff event and roster dashboard will appear here in the next stage.</p>
+      <button id="logoutButton" type="button">Log Out</button>
+    </section>
+
+    <div id="message" class="message" role="alert"></div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://smypbibuekrnslzcxooj.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_Njh8VlRXH38t6RFXrrmtQQ_hZ3GgiUs";
+
+    const supabase = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    let currentUser = null;
+
+    const loginSection = document.getElementById("loginSection");
+    const passwordSection = document.getElementById("passwordSection");
+    const dashboardSection = document.getElementById("dashboardSection");
+    const message = document.getElementById("message");
+
+    function showMessage(text, type = "error") {
+      message.textContent = text;
+      message.className = "message " + type;
+    }
+
+    function clearMessage() {
+      message.textContent = "";
+      message.className = "message";
+    }
+
+    function showSection(section) {
+      loginSection.classList.add("hidden");
+      passwordSection.classList.add("hidden");
+      dashboardSection.classList.add("hidden");
+      section.classList.remove("hidden");
+      clearMessage();
+    }
+
+    async function checkStaffProfile() {
+      const { data: { user }, error: userError } =
+        await supabase.auth.getUser();
+
+      if (userError || !user) {
+        showSection(loginSection);
+        return;
+      }
+
+      currentUser = user;
+
+      const { data, error } = await supabase.rpc(
+        "staff_get_my_profile"
+      );
+
+      if (error) {
+        showSection(loginSection);
+        showMessage("Could not verify your staff account. Please contact the administrator.");
+        return;
+      }
+
+      if (!data || data.length === 0 ||
+          !data[0].active || data[0].is_admin) {
+        await supabase.auth.signOut();
+        currentUser = null;
+        showSection(loginSection);
+        showMessage("This is not an active staff account.");
+        return;
+      }
+
+      if (data[0].must_change_password) {
+        showSection(passwordSection);
+        return;
+      }
+
+      document.getElementById("welcomeHeading").textContent =
+        "Welcome, " + data[0].full_name;
+
+      showSection(dashboardSection);
+    }
+
+    document.getElementById("loginForm").addEventListener(
+      "submit", async (event) => {
+        event.preventDefault();
+        clearMessage();
+
+        const button = document.getElementById("loginButton");
+        button.disabled = true;
+        button.textContent = "Logging in...";
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error) {
+          showMessage("Login failed. Please check your email and password.");
+          button.disabled = false;
+          button.textContent = "Log In";
+          return;
+        }
+
+        await checkStaffProfile();
+
+        button.disabled = false;
+        button.textContent = "Log In";
+      }
+    );
+
+    document.getElementById("passwordForm").addEventListener(
+      "submit", async (event) => {
+        event.preventDefault();
+        clearMessage();
+
+        const newPassword =
+          document.getElementById("newPassword").value;
+        const confirmPassword =
+          document.getElementById("confirmPassword").value;
+
+        if (newPassword.length < 12 || newPassword.length > 128) {
+          showMessage("Your new password must be between 12 and 128 characters.");
+          return;
+        }
+
+        if (newPassword !== confirmPassword) {
+          showMessage("The passwords do not match.");
+          return;
+        }
+
+        const button = document.getElementById("passwordButton");
+        button.disabled = true;
+        button.textContent = "Changing password...";
+
+        const { data, error } = await supabase.functions.invoke(
+          "staff-change-password",
+          {
+            body: { new_password: newPassword }
+          }
+        );
+
+        if (error || !data || !data.success) {
+          showMessage(
+            data?.error || error?.message ||
+            "Password change failed. Please try again."
+          );
+          button.disabled = false;
+          button.textContent = "Change Password";
+          return;
+        }
+
+        document.getElementById("newPassword").value = "";
+        document.getElementById("confirmPassword").value = "";
+
+        await checkStaffProfile();
+
+        if (!passwordSection.classList.contains("hidden")) {
+          showMessage("Your password changed, but your account still needs verification.");
+        } else {
+          showMessage("Your password has been changed successfully.", "success");
+        }
+
+        button.disabled = false;
+        button.textContent = "Change Password";
+      }
+    );
+
+    document.getElementById("logoutButton").addEventListener(
+      "click", async () => {
+        await supabase.auth.signOut();
+        currentUser = null;
+        showSection(loginSection);
+      }
+    );
+
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        currentUser = null;
+        showSection(loginSection);
+      }
+    });
+
+    checkStaffProfile();
+  </script>
 </body>
 </html>
+```
