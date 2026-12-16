@@ -412,6 +412,19 @@ async function initialise() {
     return;
   }
 
+  const { data: isAdmin, error: adminError } =
+    await db.rpc("is_ihsc_admin");
+
+  if (adminError || !isAdmin) {
+    await db.auth.signOut();
+    showLogin();
+    showMessage(
+      "loginMessage",
+      "Administrator access required."
+    );
+    return;
+  }
+
   showDashboard(data.session.user.email);
   await loadSessions();
 }
