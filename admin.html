@@ -74,7 +74,7 @@ button:disabled {
 }
 
 button.danger { background: #b83232; }
-
+button.success-btn { background: #167443; }
 .secondary { background: #526477; }
 
 .hidden { display: none !important; }
@@ -90,7 +90,7 @@ button.danger { background: #b83232; }
 table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 750px;
+  min-width: 650px;
 }
 
 th, td {
@@ -112,12 +112,29 @@ th { background: #f5f7fa; }
 .status.active { color: #16834b; }
 .status.expired { color: #a36a00; }
 .status.revoked { color: #b83232; }
+.status.inactive { color: #b83232; }
 
 .small { color: #66758a; font-size: 13px; }
 
-@media(max-width:600px) {
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 20px;
+}
+
+.form-grid label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.form-grid input { margin-top: 7px; }
+
+@media(max-width:650px) {
   main { margin: 15px auto; padding: 12px; }
   .card { padding: 17px; }
+  .form-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -136,21 +153,13 @@ th { background: #f5f7fa; }
   <p class="small">Sign in using your administrator account.</p>
 
   <form id="loginForm">
-    <input
-      id="email"
-      type="email"
+    <input id="email" type="email"
       placeholder="Email address"
-      autocomplete="username"
-      required
-    >
+      autocomplete="username" required>
 
-    <input
-      id="password"
-      type="password"
+    <input id="password" type="password"
       placeholder="Password"
-      autocomplete="current-password"
-      required
-    >
+      autocomplete="current-password" required>
 
     <button id="loginBtn" type="submit" style="width:100%">
       Log in
@@ -167,6 +176,8 @@ th { background: #f5f7fa; }
     <p>Welcome to the IHSC Bar management system.</p>
     <p class="small" id="accountEmail"></p>
   </div>
+
+  <!-- STAFF SESSIONS -->
 
   <div class="card">
     <h2>Staff Sessions</h2>
@@ -199,12 +210,80 @@ th { background: #f5f7fa; }
     </div>
   </div>
 
+  <!-- STAFF MANAGEMENT -->
+
   <div class="card">
     <h2>Staff Management</h2>
-    <p>
-      Staff account creation and management will be connected
-      in the next development stage.
+    <p class="small">
+      Create staff accounts and manage staff access.
     </p>
+
+    <h3>Add New Staff Member</h3>
+
+    <form id="staffForm">
+      <div class="form-grid">
+
+        <div>
+          <label for="staffName">Full name</label>
+          <input id="staffName" type="text"
+            placeholder="Staff member's full name"
+            minlength="2" maxlength="120" required>
+        </div>
+
+        <div>
+          <label for="staffEmail">Personal email address</label>
+          <input id="staffEmail" type="email"
+            placeholder="name@example.com"
+            maxlength="254" required>
+        </div>
+
+        <div>
+          <label for="temporaryPassword">Temporary password</label>
+          <input id="temporaryPassword" type="password"
+            placeholder="Minimum 12 characters"
+            minlength="12" maxlength="128"
+            autocomplete="new-password" required>
+        </div>
+
+      </div>
+
+      <p class="small">
+        The staff member will be required to change this password
+        when they first log in.
+      </p>
+
+      <button id="createStaffBtn" type="submit">
+        Create Staff Account
+      </button>
+    </form>
+
+    <div id="staffFormMessage" class="message"></div>
+
+    <hr style="border:0;border-top:1px solid #e4e8ee;margin:28px 0">
+
+    <h3>Existing Staff Members</h3>
+
+    <button id="refreshStaffBtn">Refresh staff list</button>
+
+    <div id="staffMessage" class="message"></div>
+
+    <div class="table-wrap" style="margin-top:20px">
+      <table>
+        <thead>
+          <tr>
+            <th>Full name</th>
+            <th>Username</th>
+            <th>Account status</th>
+            <th>Administrator</th>
+            <th>Created</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="staffBody">
+          <tr><td colspan="6">Loading staff...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
 </section>
@@ -254,6 +333,27 @@ function showLogin() {
   $("dashboard").classList.add("hidden");
   $("logoutBtn").classList.add("hidden");
 }
+
+// VERIFY ADMINISTRATOR ACCESS
+
+async function verifyAdministrator() {
+  const { data: isAdmin, error } =
+    await db.rpc("is_ihsc_admin");
+
+  if (error || isAdmin !== true) {
+    await db.auth.signOut();
+    showLogin();
+    showMessage(
+      "loginMessage",
+      "Administrator access required."
+    );
+    return false;
+  }
+
+  return true;
+}
+
+// LOAD STAFF SESSIONS
 
 async function loadSessions() {
   $("refreshBtn").disabled = true;
@@ -327,34 +427,7 @@ async function loadSessions() {
   }
 }
 
-$("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  $("loginBtn").disabled = true;
-  showMessage("loginMessage", "Signing in...");
-
-  try {
-    const { data, error } = await db.auth.signInWithPassword({
-      email: $("email").value.trim(),
-      password: $("password").value
-    });
-
-    if (error) throw error;
-
-    showDashboard(data.user.email);
-    $("password").value = "";
-
-    await loadSessions();
-
-  } catch (error) {
-    showMessage("loginMessage", error.message);
-
-  } finally {
-    $("loginBtn").disabled = false;
-  }
-});
-
-$("refreshBtn").addEventListener("click", loadSessions);
+// REVOKE STAFF SESSION
 
 $("sessionsBody").addEventListener("click", async event => {
   const button = event.target.closest(".revoke-btn");
@@ -387,6 +460,252 @@ $("sessionsBody").addEventListener("click", async event => {
   }
 });
 
+// CREATE STAFF ACCOUNT
+
+$("staffForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  $("createStaffBtn").disabled = true;
+
+  showMessage(
+    "staffFormMessage",
+    "Creating staff account..."
+  );
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "admin-create-staff",
+      {
+        body: {
+          full_name: $("staffName").value.trim(),
+          email: $("staffEmail").value.trim(),
+          temporary_password: $("temporaryPassword").value
+        }
+      }
+    );
+
+    if (error) {
+      let detail = error.message;
+
+      try {
+        const response = await error.context.json();
+        if (response.error) detail = response.error;
+      } catch (_) {}
+
+      throw new Error(detail);
+    }
+
+    if (!data || !data.success) {
+      throw new Error(
+        data?.error || "The staff account could not be created."
+      );
+    }
+
+    $("staffForm").reset();
+
+    showMessage(
+      "staffFormMessage",
+      "Staff account created successfully for " +
+        data.full_name + " (" + data.email + "). " +
+        "They must change their temporary password when first logging in.",
+      true
+    );
+
+    await loadStaff();
+
+  } catch (error) {
+    showMessage(
+      "staffFormMessage",
+      "Could not create staff account: " + error.message
+    );
+
+  } finally {
+    $("createStaffBtn").disabled = false;
+  }
+});
+
+// LOAD EXISTING STAFF
+
+async function loadStaff() {
+  $("refreshStaffBtn").disabled = true;
+
+  $("staffBody").innerHTML =
+    '<tr><td colspan="6">Loading staff...</td></tr>';
+
+  showMessage("staffMessage", "");
+
+  try {
+    const { data, error } = await db.rpc(
+      "admin_list_staff"
+    );
+
+    if (error) throw error;
+
+    $("staffBody").innerHTML = "";
+
+    if (!data || data.length === 0) {
+      $("staffBody").innerHTML =
+        '<tr><td colspan="6">No staff members found.</td></tr>';
+      return;
+    }
+
+    data.forEach(staff => {
+      const tr = document.createElement("tr");
+
+      const created = staff.created_at
+        ? new Date(staff.created_at).toLocaleDateString()
+        : "-";
+
+      const accountStatus = staff.active
+        ? "Active"
+        : "Inactive";
+
+      let action = "-";
+
+      if (!staff.is_admin) {
+        action = staff.active
+          ? `<button class="danger deactivate-btn"
+               data-id="${escapeHTML(staff.staff_id)}"
+               data-name="${escapeHTML(staff.full_name)}">
+               Deactivate
+             </button>`
+          : `<button class="success-btn reactivate-btn"
+               data-id="${escapeHTML(staff.staff_id)}"
+               data-name="${escapeHTML(staff.full_name)}">
+               Reactivate
+             </button>`;
+      }
+
+      tr.innerHTML = `
+        <td>${escapeHTML(staff.full_name)}</td>
+        <td>${escapeHTML(staff.username || "-")}</td>
+        <td class="status ${staff.active ? "active" : "inactive"}">
+          ${accountStatus}
+        </td>
+        <td>${staff.is_admin ? "Yes" : "No"}</td>
+        <td>${escapeHTML(created)}</td>
+        <td>${action}</td>
+      `;
+
+      $("staffBody").appendChild(tr);
+    });
+
+  } catch (error) {
+    showMessage(
+      "staffMessage",
+      "Could not load staff: " + error.message
+    );
+
+    $("staffBody").innerHTML =
+      '<tr><td colspan="6">Unable to load staff.</td></tr>';
+
+  } finally {
+    $("refreshStaffBtn").disabled = false;
+  }
+}
+
+// ACTIVATE / DEACTIVATE STAFF
+
+$("staffBody").addEventListener("click", async event => {
+  const deactivateButton =
+    event.target.closest(".deactivate-btn");
+
+  const reactivateButton =
+    event.target.closest(".reactivate-btn");
+
+  const button = deactivateButton || reactivateButton;
+
+  if (!button) return;
+
+  const isDeactivating = Boolean(deactivateButton);
+  const staffName = button.dataset.name;
+
+  const confirmation = isDeactivating
+    ? `Deactivate ${staffName}? They will no longer be able to access the system.`
+    : `Reactivate ${staffName}?`;
+
+  if (!confirm(confirmation)) return;
+
+  button.disabled = true;
+
+  showMessage("staffMessage", "Updating staff account...");
+
+  try {
+    const functionName = isDeactivating
+      ? "admin_deactivate_staff"
+      : "admin_reactivate_staff";
+
+    const { error } = await db.rpc(
+      functionName,
+      { p_staff_id: button.dataset.id }
+    );
+
+    if (error) throw error;
+
+    showMessage(
+      "staffMessage",
+      staffName + " has been " +
+        (isDeactivating ? "deactivated." : "reactivated."),
+      true
+    );
+
+    await loadStaff();
+
+  } catch (error) {
+    showMessage(
+      "staffMessage",
+      "Could not update staff account: " + error.message
+    );
+
+    button.disabled = false;
+  }
+});
+
+// REFRESH BUTTONS
+
+$("refreshBtn").addEventListener("click", loadSessions);
+$("refreshStaffBtn").addEventListener("click", loadStaff);
+
+// LOGIN
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  $("loginBtn").disabled = true;
+
+  showMessage("loginMessage", "Signing in...");
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("password").value
+    });
+
+    if (error) throw error;
+
+    const allowed = await verifyAdministrator();
+
+    $("password").value = "";
+
+    if (!allowed) return;
+
+    showDashboard(data.user.email);
+
+    await Promise.all([
+      loadSessions(),
+      loadStaff()
+    ]);
+
+  } catch (error) {
+    showMessage("loginMessage", error.message);
+
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+});
+
+// LOGOUT
+
 $("logoutBtn").addEventListener("click", async () => {
   const { error } = await db.auth.signOut();
 
@@ -398,11 +717,7 @@ $("logoutBtn").addEventListener("click", async () => {
   showLogin();
 });
 
-db.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT") {
-    showLogin();
-  }
-});
+// CHECK EXISTING LOGIN
 
 async function initialise() {
   const { data, error } = await db.auth.getSession();
@@ -412,24 +727,26 @@ async function initialise() {
     return;
   }
 
-  const { data: isAdmin, error: adminError } =
-    await db.rpc("is_ihsc_admin");
+  const allowed = await verifyAdministrator();
 
-  if (adminError || !isAdmin) {
-    await db.auth.signOut();
-    showLogin();
-    showMessage(
-      "loginMessage",
-      "Administrator access required."
-    );
-    return;
-  }
+  if (!allowed) return;
 
   showDashboard(data.session.user.email);
-  await loadSessions();
+
+  await Promise.all([
+    loadSessions(),
+    loadStaff()
+  ]);
 }
 
+db.auth.onAuthStateChange((event) => {
+  if (event === "SIGNED_OUT") {
+    showLogin();
+  }
+});
+
 initialise();
+
 </script>
 
 </body>
