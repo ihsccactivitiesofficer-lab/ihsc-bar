@@ -227,6 +227,7 @@ hr {
   <nav class="tab-nav" aria-label="Administrator sections">
     <button type="button" class="tab-button active" data-tab="eventsPanel">Events &amp; Rosters</button>
     <button type="button" class="tab-button" data-tab="staffPanel">Staff Management</button>
+    <button type="button" class="tab-button" data-tab="drinksPanel">Drink Menu</button>
     <button type="button" class="tab-button" data-tab="archivePanel">Archive</button>
   </nav>
 
@@ -482,6 +483,119 @@ hr {
             <tr><td colspan="6">Loading staff...</td></tr>
           </tbody>
         </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DRINK MENU PANEL -->
+
+  <div id="drinksPanel" class="tab-panel">
+
+    <div class="card">
+      <h2>Drink Menu Management</h2>
+
+      <p class="small">
+        Create and manage the drinks available for each event.
+        You can only change drinks while an event is in Draft or Published status.
+      </p>
+
+      <div>
+        <label for="drinkEvent">Select event</label>
+        <select id="drinkEvent">
+          <option value="">Select an event</option>
+        </select>
+      </div>
+
+      <div id="drinkEventMessage" class="message"></div>
+
+      <hr>
+
+      <h3 id="drinkFormHeading">Add a New Drink</h3>
+
+      <form id="drinkForm">
+
+        <div class="form-grid">
+
+          <div>
+            <label for="drinkName">Drink name</label>
+            <input
+              id="drinkName"
+              type="text"
+              placeholder="e.g. Soft Drink"
+              maxlength="120"
+              required>
+          </div>
+
+          <div>
+            <label for="drinkCategory">Drink category</label>
+            <select id="drinkCategory" required>
+              <option value="">Select category</option>
+              <option value="alcoholic">Alcoholic</option>
+              <option value="non_alcoholic">Non-alcoholic</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="drinkIconPrice">Icon cost</label>
+            <input
+              id="drinkIconPrice"
+              type="number"
+              min="1"
+              step="1"
+              placeholder="e.g. 2"
+              required>
+          </div>
+
+        </div>
+
+        <button id="saveDrinkBtn" type="submit">
+          Create Drink
+        </button>
+
+        <button
+          id="cancelDrinkEditBtn"
+          type="button"
+          class="secondary hidden">
+          Cancel Edit
+        </button>
+
+      </form>
+
+      <div id="drinkFormMessage" class="message"></div>
+
+      <hr>
+
+      <h3>Existing Drinks</h3>
+
+      <button id="refreshDrinksBtn" type="button">
+        Refresh drinks
+      </button>
+
+      <div id="drinksMessage" class="message"></div>
+
+      <div class="table-wrap" style="margin-top:20px">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Drink name</th>
+              <th>Category</th>
+              <th>Icon cost</th>
+              <th>Availability</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody id="drinksBody">
+            <tr>
+              <td colspan="5">
+                Select an event to view its drinks.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
       </div>
     </div>
 
@@ -815,6 +929,7 @@ async function loadEvents() {
 
     currentEvents = data || [];
     populateRosterEventOptions();
+    populateDrinkEventOptions();
 
     $("eventsBody").innerHTML = "";
 
@@ -1414,6 +1529,397 @@ $("rosterBody").addEventListener("click", async event => {
 
 $("refreshRosterBtn").addEventListener("click", loadRoster);
 
+// DRINK MENU MANAGEMENT
+
+let currentDrinks = [];
+let editingDrinkId = null;
+
+function populateDrinkEventOptions() {
+  const select = $("drinkEvent");
+  const previousValue = select.value;
+
+  select.innerHTML =
+    '<option value="">Select an event</option>';
+
+  currentEvents
+    .filter(event =>
+      ["draft", "published"].includes(
+        String(event.status || "").toLowerCase()
+      )
+    )
+    .forEach(event => {
+      const option = document.createElement("option");
+      option.value = event.event_id;
+      option.textContent =
+        `${event.event_name} (${event.status})`;
+      select.appendChild(option);
+    });
+
+  if (
+    previousValue &&
+    [...select.options].some(option => option.value === previousValue)
+  ) {
+    select.value = previousValue;
+  } else {
+    select.value = "";
+  }
+
+  if (!select.value) {
+    resetDrinkForm();
+    $("drinksBody").innerHTML =
+      '<tr><td colspan="5">Select a Draft or Published event to view its drinks.</td></tr>';
+
+    showMessage(
+      "drinkEventMessage",
+      select.options.length > 1
+        ? "Choose an event to manage its drink menu."
+        : "There are currently no Draft or Published events. Create or publish an event first."
+    );
+  }
+}
+
+function resetDrinkForm() {
+  editingDrinkId = null;
+
+  $("drinkForm").reset();
+
+  $("drinkFormHeading").textContent = "Add a New Drink";
+  $("saveDrinkBtn").textContent = "Create Drink";
+  $("cancelDrinkEditBtn").classList.add("hidden");
+}
+
+function editDrink(drinkId) {
+  const drink = currentDrinks.find(
+    item => item.drink_id === drinkId
+  );
+
+  if (!drink) return;
+
+  const selectedEvent = currentEvents.find(
+    event => event.event_id === $("drinkEvent").value
+  );
+
+  if (
+    !selectedEvent ||
+    !["draft", "published"].includes(
+      String(selectedEvent.status || "").toLowerCase()
+    )
+  ) {
+    showMessage(
+      "drinkFormMessage",
+      "Drinks can only be edited for Draft or Published events."
+    );
+    return;
+  }
+
+  editingDrinkId = drink.drink_id;
+
+  $("drinkName").value = drink.drink_name || "";
+  $("drinkCategory").value = drink.category || "";
+  $("drinkIconPrice").value = drink.icon_price ?? "";
+
+  $("drinkFormHeading").textContent = "Edit Drink";
+  $("saveDrinkBtn").textContent = "Save Drink Changes";
+  $("cancelDrinkEditBtn").classList.remove("hidden");
+
+  showMessage(
+    "drinkFormMessage",
+    "Editing " + drink.drink_name + "."
+  );
+
+  $("drinkFormHeading").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+async function loadDrinks() {
+  const eventId = $("drinkEvent").value;
+
+  if (!eventId) {
+    currentDrinks = [];
+
+    $("drinksBody").innerHTML =
+      '<tr><td colspan="5">Select an event to view its drinks.</td></tr>';
+
+    return;
+  }
+
+  $("refreshDrinksBtn").disabled = true;
+
+  $("drinksBody").innerHTML =
+    '<tr><td colspan="5">Loading drinks...</td></tr>';
+
+  showMessage("drinksMessage", "");
+
+  try {
+    const { data, error } = await db.rpc(
+      "admin_list_event_drinks",
+      { p_event_id: eventId }
+    );
+
+    if (error) throw error;
+
+    currentDrinks = data || [];
+
+    renderDrinks();
+
+  } catch (error) {
+    showMessage(
+      "drinksMessage",
+      "Could not load drinks: " + error.message
+    );
+
+    $("drinksBody").innerHTML =
+      '<tr><td colspan="5">Unable to load drinks.</td></tr>';
+
+  } finally {
+    $("refreshDrinksBtn").disabled = false;
+  }
+}
+
+function renderDrinks() {
+  const body = $("drinksBody");
+  body.innerHTML = "";
+
+  if (!currentDrinks.length) {
+    body.innerHTML =
+      '<tr><td colspan="5">No drinks have been created for this event yet.</td></tr>';
+    return;
+  }
+
+  currentDrinks.forEach(drink => {
+    const tr = document.createElement("tr");
+
+    const categoryName =
+      drink.category === "alcoholic"
+        ? "Alcoholic"
+        : "Non-alcoholic";
+
+    const availability =
+      drink.available ? "Available" : "Unavailable";
+
+    const availabilityClass =
+      drink.available ? "active" : "inactive";
+
+    const actionsCell = document.createElement("td");
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Edit";
+    editButton.className = "edit-btn";
+    editButton.addEventListener("click", () => {
+      editDrink(drink.drink_id);
+    });
+
+    actionsCell.appendChild(editButton);
+
+    const availabilityButton = document.createElement("button");
+    availabilityButton.type = "button";
+    availabilityButton.textContent =
+      drink.available ? "Deactivate" : "Reactivate";
+
+    availabilityButton.className =
+      drink.available ? "danger" : "success-btn";
+
+    availabilityButton.addEventListener("click", () => {
+      changeDrinkAvailability(drink);
+    });
+
+    actionsCell.appendChild(availabilityButton);
+
+    const nameCell = document.createElement("td");
+    nameCell.textContent = drink.drink_name || "-";
+
+    const categoryCell = document.createElement("td");
+    categoryCell.textContent = categoryName;
+
+    const priceCell = document.createElement("td");
+    priceCell.textContent = drink.icon_price + " icons";
+
+    const availabilityCell = document.createElement("td");
+    availabilityCell.textContent = availability;
+    availabilityCell.className =
+      "status " + availabilityClass;
+
+    tr.append(
+      nameCell,
+      categoryCell,
+      priceCell,
+      availabilityCell,
+      actionsCell
+    );
+
+    body.appendChild(tr);
+  });
+}
+
+$("drinkEvent").addEventListener("change", async () => {
+  resetDrinkForm();
+
+  showMessage("drinkFormMessage", "");
+  showMessage("drinkEventMessage", "");
+
+  await loadDrinks();
+});
+
+$("drinkForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const eventId = $("drinkEvent").value;
+  const drinkName = $("drinkName").value.trim();
+  const category = $("drinkCategory").value;
+  const iconPrice = Number($("drinkIconPrice").value);
+
+  const selectedEvent = currentEvents.find(
+    item => item.event_id === eventId
+  );
+
+  if (!selectedEvent) {
+    showMessage(
+      "drinkFormMessage",
+      "Please select an event first."
+    );
+    return;
+  }
+
+  if (
+    !["draft", "published"].includes(
+      String(selectedEvent.status || "").toLowerCase()
+    )
+  ) {
+    showMessage(
+      "drinkFormMessage",
+      "Drinks can only be created or edited for Draft or Published events."
+    );
+    return;
+  }
+
+  if (!drinkName || !category || !Number.isInteger(iconPrice) || iconPrice <= 0) {
+    showMessage(
+      "drinkFormMessage",
+      "Please enter a drink name, select a category and enter a whole-number icon cost greater than zero."
+    );
+    return;
+  }
+
+  $("saveDrinkBtn").disabled = true;
+
+  try {
+    let result;
+
+    if (editingDrinkId) {
+      result = await db.rpc("admin_update_drink", {
+        p_drink_id: editingDrinkId,
+        p_drink_name: drinkName,
+        p_category: category,
+        p_icon_price: iconPrice
+      });
+    } else {
+      result = await db.rpc("admin_create_drink", {
+        p_event_id: eventId,
+        p_drink_name: drinkName,
+        p_category: category,
+        p_icon_price: iconPrice
+      });
+    }
+
+    if (result.error) throw result.error;
+
+    const wasEditing = Boolean(editingDrinkId);
+
+    resetDrinkForm();
+
+    showMessage(
+      "drinkFormMessage",
+      wasEditing
+        ? "Drink updated successfully."
+        : "Drink created successfully.",
+      true
+    );
+
+    await loadDrinks();
+
+  } catch (error) {
+    showMessage(
+      "drinkFormMessage",
+      "Could not save drink: " + error.message
+    );
+
+  } finally {
+    $("saveDrinkBtn").disabled = false;
+  }
+});
+
+$("cancelDrinkEditBtn").addEventListener("click", () => {
+  resetDrinkForm();
+
+  showMessage(
+    "drinkFormMessage",
+    "Drink editing cancelled."
+  );
+});
+
+async function changeDrinkAvailability(drink) {
+  const selectedEvent = currentEvents.find(
+    item => item.event_id === $("drinkEvent").value
+  );
+
+  if (
+    !selectedEvent ||
+    !["draft", "published"].includes(
+      String(selectedEvent.status || "").toLowerCase()
+    )
+  ) {
+    showMessage(
+      "drinksMessage",
+      "Drinks can only be changed for Draft or Published events."
+    );
+    return;
+  }
+
+  const newAvailability = !drink.available;
+
+  const confirmation = newAvailability
+    ? `Reactivate "${drink.drink_name}"? It will become available again.`
+    : `Deactivate "${drink.drink_name}"? It will no longer be available for selection.`;
+
+  if (!confirm(confirmation)) return;
+
+  showMessage("drinksMessage", "Updating drink availability...");
+
+  try {
+    const { error } = await db.rpc(
+      "admin_set_drink_availability",
+      {
+        p_drink_id: drink.drink_id,
+        p_available: newAvailability
+      }
+    );
+
+    if (error) throw error;
+
+    showMessage(
+      "drinksMessage",
+      drink.drink_name +
+        (newAvailability
+          ? " has been reactivated."
+          : " has been deactivated."),
+      true
+    );
+
+    await loadDrinks();
+
+  } catch (error) {
+    showMessage(
+      "drinksMessage",
+      "Could not update drink availability: " + error.message
+    );
+  }
+}
+
+$("refreshDrinksBtn").addEventListener("click", loadDrinks);
+
 // LOAD STAFF SESSIONS
 
 async function loadSessions() {
@@ -1727,7 +2233,17 @@ document.querySelectorAll(".tab-button").forEach(button => {
       panel.classList.toggle("active", panel.id === targetId)
     );
 
-    if (targetId === "archivePanel") renderArchive();
+    if (targetId === "archivePanel") {
+      renderArchive();
+    }
+
+    if (targetId === "drinksPanel") {
+      populateDrinkEventOptions();
+
+      if ($("drinkEvent").value) {
+        loadDrinks();
+      }
+    }
   });
 });
 
