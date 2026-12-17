@@ -48,6 +48,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .notice{background:#f9fafb;border-left:4px solid #1f4e79;padding:12px;border-radius:4px;font-size:14px;color:#4b5563}
 .shift-active{border:2px solid #16a34a;background:#f0fdf4}
 .big-role{font-size:25px;font-weight:bold;color:#17623a}
+
+/* Staff dashboard tabs */
+.staff-tab-nav{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px}
+.staff-tab-button{flex:1;min-width:140px;margin-top:0;background:#e5e7eb;color:#1f2937}
+.staff-tab-button:hover{background:#d1d5db}
+.staff-tab-button.active{background:#1f4e79;color:white}
+.staff-tab-panel{display:none}
+.staff-tab-panel.active{display:block}
+
 @media(max-width:600px){
 .panel{padding:18px}
 .auth-card{padding:38px 24px;border-radius:20px}
@@ -106,20 +115,26 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div>
 </div>
 
-<div class="panel">
+<nav class="staff-tab-nav" aria-label="Staff dashboard sections">
+<button type="button" class="staff-tab-button active" data-tab="eventsTab">Events</button>
+<button type="button" class="staff-tab-button" data-tab="rostersTab">Shared Staff Roster</button>
+<button type="button" class="staff-tab-button" data-tab="shiftAccessTab">Shift Access</button>
+</nav>
+
+<div class="panel staff-tab-panel active" id="eventsTab">
 <h2>Events</h2>
 <p class="muted">Upcoming events and events that are currently running.</p>
 <div id="eventsList"><p class="muted">Loading events...</p></div>
 </div>
 
-<div class="panel">
+<div class="panel staff-tab-panel" id="rostersTab">
 <h2>Shared Staff Rosters</h2>
 <p class="muted">View the Card Seller and Bartender rosters for upcoming and current events.</p>
 <div class="notice">Shift times are displayed in Melbourne time (AEST/AEDT). Daylight saving changes are handled automatically.</div>
 <div id="rostersList" style="margin-top:16px"><p class="muted">Loading rosters...</p></div>
 </div>
 
-<div class="panel" id="shiftAccessPanel">
+<div class="panel staff-tab-panel" id="shiftAccessTab">
 <h2>My Shift Access</h2>
 <p class="muted">Your personal rostered shifts and operational access appear here.</p>
 <div id="myShiftsList"><p class="muted">Loading your shifts...</p></div>
@@ -465,6 +480,18 @@ document.getElementById('password').value='';clearMessage(loginMessage);
 }catch(error){console.error(error);showMessage(dashboardMessage,'Unable to log out. Please try again.',true);}
 finally{btn.disabled=false;}
 });
+document.querySelectorAll('.staff-tab-button').forEach(button=>{
+button.addEventListener('click',()=>{
+const targetId=button.dataset.tab;
+document.querySelectorAll('.staff-tab-button').forEach(item=>{
+item.classList.toggle('active',item===button);
+});
+document.querySelectorAll('.staff-tab-panel').forEach(panel=>{
+panel.classList.toggle('active',panel.id===targetId);
+});
+});
+});
+
 supabaseClient.auth.onAuthStateChange(event=>{
 if(event==='SIGNED_OUT'){
 clearActiveShiftSession();currentProfile=null;showScreen(loginScreen);
