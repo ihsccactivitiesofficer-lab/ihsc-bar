@@ -126,6 +126,36 @@ th { background: #f5f7fa; }
 
 .small { color: #66758a; font-size: 13px; }
 
+.tab-nav {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 22px;
+}
+
+.tab-button {
+  background: #e2e8f0;
+  color: #172033;
+  font-weight: bold;
+  padding: 14px 20px;
+}
+
+.tab-button.active {
+  background: #174c78;
+  color: white;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.archive-note {
+  background: #f5f7fa;
+  border-left: 4px solid #526477;
+  padding: 12px 15px;
+  border-radius: 6px;
+  margin: 12px 0 20px;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -194,272 +224,323 @@ hr {
     <p class="small" id="accountEmail"></p>
   </div>
 
-  <!-- EVENT MANAGEMENT -->
+  <nav class="tab-nav" aria-label="Administrator sections">
+    <button type="button" class="tab-button active" data-tab="eventsPanel">Events &amp; Rosters</button>
+    <button type="button" class="tab-button" data-tab="staffPanel">Staff Management</button>
+    <button type="button" class="tab-button" data-tab="archivePanel">Archive</button>
+  </nav>
 
-  <div class="card">
-    <h2>Event Management</h2>
-    <p class="small">
-      Create events and manage their dates and status.
-    </p>
+  <div id="eventsPanel" class="tab-panel active">
 
-    <h3 id="eventFormHeading">Create New Event</h3>
-
-    <form id="eventForm">
-      <div class="form-grid">
-        <div>
-          <label for="eventName">Event name</label>
-          <input id="eventName" type="text"
-            placeholder="e.g. Annual Dinner"
-            minlength="2" maxlength="150" required>
-        </div>
-
-        <div>
-          <label for="eventStartDate">Start date</label>
-          <input id="eventStartDate" type="date" required>
-        </div>
-
-        <div>
-          <label for="eventEndDate">End date (optional)</label>
-          <input id="eventEndDate" type="date">
-        </div>
-      </div>
-
-      <button id="saveEventBtn" type="submit">
-        Create Event
-      </button>
-
-      <button id="cancelEditBtn" type="button"
-        class="secondary hidden">
-        Cancel Edit
-      </button>
-    </form>
-
-    <div id="eventFormMessage" class="message"></div>
-
-    <hr>
-
-    <h3>Existing Events</h3>
-    <button id="refreshEventsBtn">Refresh events</button>
-    <div id="eventMessage" class="message"></div>
-
-    <div class="table-wrap" style="margin-top:20px">
-      <table>
-        <thead>
-          <tr>
-            <th>Event name</th>
-            <th>Start date</th>
-            <th>End date</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="eventsBody">
-          <tr><td colspan="5">Loading events...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- STAFF ROSTER MANAGEMENT -->
-
-  <div class="card">
-    <h2>Staff Roster Management</h2>
-    <p class="small">
-      Schedule staff members for Card Seller and Bartender shifts.
-      Shift times are entered using your device's local time.
-      In Sydney and Melbourne, these are the same time.
-    </p>
-
-    <h3 id="rosterFormHeading">Schedule a Staff Shift</h3>
-
-    <form id="rosterForm">
-
-      <div class="form-grid">
-
-        <div>
-          <label for="rosterEvent">Event</label>
-          <select id="rosterEvent" required>
-            <option value="">Loading events...</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="rosterStaff">Staff member</label>
-          <select id="rosterStaff" required>
-            <option value="">Loading staff...</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="rosterRole">Role</label>
-          <select id="rosterRole" required>
-            <option value="">Select a role</option>
-            <option value="card_seller">Card Seller</option>
-            <option value="bartender">Bartender</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="rosterStart">Shift start</label>
-          <input id="rosterStart" type="datetime-local" required>
-        </div>
-
-        <div>
-          <label for="rosterEnd">Shift finish</label>
-          <input id="rosterEnd" type="datetime-local" required>
-        </div>
-
-      </div>
-
-      <button id="saveRosterBtn" type="submit">
-        Schedule Shift
-      </button>
-
-      <button id="cancelRosterEditBtn" type="button"
-        class="secondary hidden">
-        Cancel Edit
-      </button>
-
-    </form>
-
-    <div id="rosterFormMessage" class="message"></div>
-
-    <hr>
-
-    <h3>Staff Roster</h3>
-
-    <p class="small">
-      This list includes scheduled and cancelled shifts across all events.
-      Only scheduled shifts can be edited or cancelled.
-    </p>
-
-    <button id="refreshRosterBtn">Refresh roster</button>
-
-    <div id="rosterMessage" class="message"></div>
-
-    <div class="table-wrap" style="margin-top:20px">
-      <table>
-        <thead>
-          <tr>
-            <th>Event</th>
-            <th>Staff member</th>
-            <th>Role</th>
-            <th>Shift starts</th>
-            <th>Shift finishes</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="rosterBody">
-          <tr><td colspan="7">Loading roster...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- STAFF SESSIONS -->
-
-  <div class="card">
-    <h2>Staff Sessions</h2>
-    <p class="small">
-      View staff devices and manage active shift sessions.
-    </p>
-
-    <button id="refreshBtn">Refresh sessions</button>
-    <div id="sessionMessage" class="message"></div>
-
-    <div class="table-wrap" style="margin-top:20px">
-      <table>
-        <thead>
-          <tr>
-            <th>Staff member</th>
-            <th>Email</th>
-            <th>Event</th>
-            <th>Role</th>
-            <th>Started</th>
-            <th>Expires</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="sessionsBody">
-          <tr><td colspan="8">Loading sessions...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- STAFF MANAGEMENT -->
-
-  <div class="card">
-    <h2>Staff Management</h2>
-    <p class="small">
-      Create staff accounts and manage staff access.
-    </p>
-
-    <h3>Add New Staff Member</h3>
-
-    <form id="staffForm">
-      <div class="form-grid">
-
-        <div>
-          <label for="staffName">Full name</label>
-          <input id="staffName" type="text"
-            placeholder="Staff member's full name"
-            minlength="2" maxlength="120" required>
-        </div>
-
-        <div>
-          <label for="staffEmail">Personal email address</label>
-          <input id="staffEmail" type="email"
-            placeholder="name@example.com"
-            maxlength="254" required>
-        </div>
-
-        <div>
-          <label for="temporaryPassword">Temporary password</label>
-          <input id="temporaryPassword" type="password"
-            placeholder="Minimum 12 characters"
-            minlength="12" maxlength="128"
-            autocomplete="new-password" required>
-        </div>
-
-      </div>
-
+    <div class="card">
+      <h2>Event Management</h2>
       <p class="small">
-        The staff member will be required to change this password
-        when they first log in.
+        Create events and manage their dates and status.
       </p>
 
-      <button id="createStaffBtn" type="submit">
-        Create Staff Account
-      </button>
-    </form>
+      <h3 id="eventFormHeading">Create New Event</h3>
 
-    <div id="staffFormMessage" class="message"></div>
+      <form id="eventForm">
+        <div class="form-grid">
+          <div>
+            <label for="eventName">Event name</label>
+            <input id="eventName" type="text"
+              placeholder="e.g. Annual Dinner"
+              minlength="2" maxlength="150" required>
+          </div>
 
-    <hr>
+          <div>
+            <label for="eventStartDate">Start date</label>
+            <input id="eventStartDate" type="date" required>
+          </div>
 
-    <h3>Existing Staff Members</h3>
-    <button id="refreshStaffBtn">Refresh staff list</button>
-    <div id="staffMessage" class="message"></div>
+          <div>
+            <label for="eventEndDate">End date (optional)</label>
+            <input id="eventEndDate" type="date">
+          </div>
+        </div>
 
-    <div class="table-wrap" style="margin-top:20px">
-      <table>
-        <thead>
-          <tr>
-            <th>Full name</th>
-            <th>Username</th>
-            <th>Account status</th>
-            <th>Administrator</th>
-            <th>Created</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="staffBody">
-          <tr><td colspan="6">Loading staff...</td></tr>
-        </tbody>
-      </table>
+        <button id="saveEventBtn" type="submit">Create Event</button>
+
+        <button id="cancelEditBtn" type="button"
+          class="secondary hidden">
+          Cancel Edit
+        </button>
+      </form>
+
+      <div id="eventFormMessage" class="message"></div>
+
+      <hr>
+
+      <h3>Existing Events</h3>
+      <button id="refreshEventsBtn">Refresh events</button>
+      <div id="eventMessage" class="message"></div>
+
+      <div class="table-wrap" style="margin-top:20px">
+        <table>
+          <thead>
+            <tr>
+              <th>Event name</th>
+              <th>Start date</th>
+              <th>End date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="eventsBody">
+            <tr><td colspan="5">Loading events...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Staff Roster Management</h2>
+      <p class="small">
+        Schedule staff members for Card Seller and Bartender shifts.
+        Shift times are entered using your device's local time.
+        In Sydney and Melbourne, these are the same time.
+      </p>
+
+      <h3 id="rosterFormHeading">Schedule a Staff Shift</h3>
+
+      <form id="rosterForm">
+        <div class="form-grid">
+          <div>
+            <label for="rosterEvent">Event</label>
+            <select id="rosterEvent" required>
+              <option value="">Loading events...</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="rosterStaff">Staff member</label>
+            <select id="rosterStaff" required>
+              <option value="">Loading staff...</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="rosterRole">Role</label>
+            <select id="rosterRole" required>
+              <option value="">Select a role</option>
+              <option value="card_seller">Card Seller</option>
+              <option value="bartender">Bartender</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="rosterStart">Shift start</label>
+            <input id="rosterStart" type="datetime-local" required>
+          </div>
+
+          <div>
+            <label for="rosterEnd">Shift finish</label>
+            <input id="rosterEnd" type="datetime-local" required>
+          </div>
+        </div>
+
+        <button id="saveRosterBtn" type="submit">Schedule Shift</button>
+
+        <button id="cancelRosterEditBtn" type="button"
+          class="secondary hidden">
+          Cancel Edit
+        </button>
+      </form>
+
+      <div id="rosterFormMessage" class="message"></div>
+
+      <hr>
+
+      <h3>Staff Roster</h3>
+      <p class="small">
+        This list includes scheduled shifts for active events.
+        Cancelled shifts and shifts belonging to closed events are kept in the Archive.
+      </p>
+
+      <button id="refreshRosterBtn">Refresh roster</button>
+      <div id="rosterMessage" class="message"></div>
+
+      <div class="table-wrap" style="margin-top:20px">
+        <table>
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Staff member</th>
+              <th>Role</th>
+              <th>Shift starts</th>
+              <th>Shift finishes</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rosterBody">
+            <tr><td colspan="7">Loading roster...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="staffPanel" class="tab-panel">
+
+    <div class="card">
+      <h2>Staff Sessions</h2>
+      <p class="small">
+        View staff devices and manage active shift sessions.
+      </p>
+
+      <button id="refreshBtn">Refresh sessions</button>
+      <div id="sessionMessage" class="message"></div>
+
+      <div class="table-wrap" style="margin-top:20px">
+        <table>
+          <thead>
+            <tr>
+              <th>Staff member</th>
+              <th>Email</th>
+              <th>Event</th>
+              <th>Role</th>
+              <th>Started</th>
+              <th>Expires</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="sessionsBody">
+            <tr><td colspan="8">Loading sessions...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Staff Management</h2>
+      <p class="small">
+        Create staff accounts and manage staff access.
+      </p>
+
+      <h3>Add New Staff Member</h3>
+
+      <form id="staffForm">
+        <div class="form-grid">
+          <div>
+            <label for="staffName">Full name</label>
+            <input id="staffName" type="text"
+              placeholder="Staff member's full name"
+              minlength="2" maxlength="120" required>
+          </div>
+
+          <div>
+            <label for="staffEmail">Personal email address</label>
+            <input id="staffEmail" type="email"
+              placeholder="name@example.com"
+              maxlength="254" required>
+          </div>
+
+          <div>
+            <label for="temporaryPassword">Temporary password</label>
+            <input id="temporaryPassword" type="password"
+              placeholder="Minimum 12 characters"
+              minlength="12" maxlength="128"
+              autocomplete="new-password" required>
+          </div>
+        </div>
+
+        <p class="small">
+          The staff member will be required to change this password
+          when they first log in.
+        </p>
+
+        <button id="createStaffBtn" type="submit">
+          Create Staff Account
+        </button>
+      </form>
+
+      <div id="staffFormMessage" class="message"></div>
+
+      <hr>
+
+      <h3>Existing Staff Members</h3>
+      <button id="refreshStaffBtn">Refresh staff list</button>
+      <div id="staffMessage" class="message"></div>
+
+      <div class="table-wrap" style="margin-top:20px">
+        <table>
+          <thead>
+            <tr>
+              <th>Full name</th>
+              <th>Username</th>
+              <th>Account status</th>
+              <th>Administrator</th>
+              <th>Created</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="staffBody">
+            <tr><td colspan="6">Loading staff...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="archivePanel" class="tab-panel">
+    <div class="card">
+      <h2>Archive</h2>
+      <p class="small">
+        Closed events and cancelled or closed-event shifts are shown here.
+        Records remain in the database; this page only changes where they are displayed.
+      </p>
+
+      <div class="archive-note">
+        Archived records are read-only here. Nothing is deleted.
+      </div>
+
+      <h3>Closed Events</h3>
+      <button id="refreshArchiveBtn" type="button">Refresh archive</button>
+      <div id="archiveEventMessage" class="message"></div>
+
+      <div class="table-wrap" style="margin-top:16px">
+        <table>
+          <thead>
+            <tr>
+              <th>Event name</th>
+              <th>Start date</th>
+              <th>End date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="archiveEventsBody">
+            <tr><td colspan="4">Archive will load after administrator sign-in.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr>
+
+      <h3>Cancelled &amp; Archived Staff Shifts</h3>
+      <div id="archiveRosterMessage" class="message"></div>
+
+      <div class="table-wrap" style="margin-top:16px">
+        <table>
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Staff member</th>
+              <th>Role</th>
+              <th>Shift starts</th>
+              <th>Shift finishes</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="archiveRosterBody">
+            <tr><td colspan="6">Archive will load after administrator sign-in.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -577,7 +658,6 @@ function isoToLocalInput(value) {
 function localInputToISO(value) {
   if (!value) return null;
 
-  // The browser's local timezone is used for the entered time.
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
@@ -631,17 +711,105 @@ function editEvent(eventId) {
   });
 }
 
+function renderArchive() {
+  const closedEvents = currentEvents.filter(item =>
+    String(item.status || "").toLowerCase() === "closed"
+  );
+
+  const eventsBody = $("archiveEventsBody");
+
+  if (eventsBody) {
+    eventsBody.innerHTML = "";
+
+    if (!closedEvents.length) {
+      eventsBody.innerHTML =
+        '<tr><td colspan="4">No closed events.</td></tr>';
+    } else {
+      closedEvents.forEach(item => {
+        const tr = document.createElement("tr");
+
+        [
+          item.event_name || "-",
+          formatDate(item.start_date),
+          formatDate(item.end_date),
+          item.status || "closed"
+        ].forEach(value => {
+          const td = document.createElement("td");
+          td.textContent = value;
+          tr.appendChild(td);
+        });
+
+        eventsBody.appendChild(tr);
+      });
+    }
+  }
+
+  const archivedShifts = currentRoster.filter(shift => {
+    const cancelled =
+      String(shift.shift_status || "").toLowerCase() === "cancelled";
+
+    const eventClosed = currentEvents.some(ev =>
+      ev.event_id === shift.event_id &&
+      String(ev.status || "").toLowerCase() === "closed"
+    );
+
+    return cancelled || eventClosed;
+  });
+
+  const rosterBody = $("archiveRosterBody");
+
+  if (rosterBody) {
+    rosterBody.innerHTML = "";
+
+    if (!archivedShifts.length) {
+      rosterBody.innerHTML =
+        '<tr><td colspan="6">No cancelled or archived shifts.</td></tr>';
+    } else {
+      archivedShifts.forEach(shift => {
+        const tr = document.createElement("tr");
+
+        const roleName =
+          shift.role === "card_seller" ? "Card Seller" :
+          shift.role === "bartender" ? "Bartender" :
+          shift.role;
+
+        const status =
+          String(shift.shift_status || "").toLowerCase();
+
+        [
+          shift.event_name || "-",
+          shift.staff_name || "-",
+          roleName || "-",
+          formatMelbourneDateTime(shift.starts_at),
+          formatMelbourneDateTime(shift.ends_at),
+          status
+        ].forEach((value, index) => {
+          const td = document.createElement("td");
+          td.textContent = value;
+
+          if (index === 5) {
+            td.className = "status " + status;
+          }
+
+          tr.appendChild(td);
+        });
+
+        rosterBody.appendChild(tr);
+      });
+    }
+  }
+}
+
 async function loadEvents() {
   $("refreshEventsBtn").disabled = true;
+
   $("eventsBody").innerHTML =
     '<tr><td colspan="5">Loading events...</td></tr>';
 
   showMessage("eventMessage", "");
 
   try {
-    const { data, error } = await db.rpc(
-      "admin_list_events"
-    );
+    const { data, error } = await db.rpc("admin_list_events");
 
     if (error) throw error;
 
@@ -650,13 +818,19 @@ async function loadEvents() {
 
     $("eventsBody").innerHTML = "";
 
-    if (currentEvents.length === 0) {
+    const activeEvents = currentEvents.filter(item =>
+      String(item.status || "").toLowerCase() !== "closed"
+    );
+
+    renderArchive();
+
+    if (activeEvents.length === 0) {
       $("eventsBody").innerHTML =
         '<tr><td colspan="5">No events found. Create your first event above.</td></tr>';
       return;
     }
 
-    currentEvents.forEach(item => {
+    activeEvents.forEach(item => {
       const tr = document.createElement("tr");
 
       const nameCell = document.createElement("td");
@@ -690,11 +864,7 @@ async function loadEvents() {
         publishButton.textContent = "Publish";
         publishButton.className = "success-btn";
         publishButton.addEventListener("click", () => {
-          changeEventStatus(
-            item.event_id,
-            "publish",
-            item.event_name
-          );
+          changeEventStatus(item.event_id, "publish", item.event_name);
         });
         actionsCell.appendChild(publishButton);
       }
@@ -704,11 +874,7 @@ async function loadEvents() {
         openButton.textContent = "Open";
         openButton.className = "success-btn";
         openButton.addEventListener("click", () => {
-          changeEventStatus(
-            item.event_id,
-            "open",
-            item.event_name
-          );
+          changeEventStatus(item.event_id, "open", item.event_name);
         });
         actionsCell.appendChild(openButton);
       }
@@ -718,11 +884,7 @@ async function loadEvents() {
         closeButton.textContent = "Close Event";
         closeButton.className = "danger";
         closeButton.addEventListener("click", () => {
-          changeEventStatus(
-            item.event_id,
-            "close",
-            item.event_name
-          );
+          changeEventStatus(item.event_id, "close", item.event_name);
         });
         actionsCell.appendChild(closeButton);
       }
@@ -941,12 +1103,8 @@ function resetRosterForm() {
   editingShiftId = null;
   $("rosterForm").reset();
 
-  $("rosterFormHeading").textContent =
-    "Schedule a Staff Shift";
-
-  $("saveRosterBtn").textContent =
-    "Schedule Shift";
-
+  $("rosterFormHeading").textContent = "Schedule a Staff Shift";
+  $("saveRosterBtn").textContent = "Schedule Shift";
   $("cancelRosterEditBtn").classList.add("hidden");
 }
 
@@ -957,10 +1115,12 @@ function editRosterShift(shiftId) {
 
   if (!shift || shift.shift_status !== "scheduled") return;
 
-  if (!currentEvents.some(event => event.event_id === shift.event_id &&
+  if (!currentEvents.some(event =>
+      event.event_id === shift.event_id &&
       ["draft", "published", "open"].includes(
         String(event.status || "").toLowerCase()
-      ))) {
+      )
+  )) {
     showMessage(
       "rosterMessage",
       "This event is no longer available for roster changes."
@@ -988,12 +1148,8 @@ function editRosterShift(shiftId) {
   $("rosterStart").value = isoToLocalInput(shift.starts_at);
   $("rosterEnd").value = isoToLocalInput(shift.ends_at);
 
-  $("rosterFormHeading").textContent =
-    "Edit Staff Shift";
-
-  $("saveRosterBtn").textContent =
-    "Save Shift Changes";
-
+  $("rosterFormHeading").textContent = "Edit Staff Shift";
+  $("saveRosterBtn").textContent = "Save Shift Changes";
   $("cancelRosterEditBtn").classList.remove("hidden");
 
   showMessage(
@@ -1016,22 +1172,29 @@ async function loadRoster() {
   showMessage("rosterMessage", "");
 
   try {
-    const { data, error } = await db.rpc(
-      "admin_list_staff_roster"
-    );
+    const { data, error } = await db.rpc("admin_list_staff_roster");
 
     if (error) throw error;
 
     currentRoster = data || [];
     $("rosterBody").innerHTML = "";
+    renderArchive();
 
-    if (currentRoster.length === 0) {
+    const activeRoster = currentRoster.filter(shift =>
+      String(shift.shift_status || "").toLowerCase() === "scheduled" &&
+      !currentEvents.some(ev =>
+        ev.event_id === shift.event_id &&
+        String(ev.status || "").toLowerCase() === "closed"
+      )
+    );
+
+    if (activeRoster.length === 0) {
       $("rosterBody").innerHTML =
         '<tr><td colspan="7">No roster shifts found. Schedule your first shift above.</td></tr>';
       return;
     }
 
-    currentRoster.forEach(shift => {
+    activeRoster.forEach(shift => {
       const tr = document.createElement("tr");
 
       const roleName = shift.role === "card_seller"
@@ -1040,9 +1203,7 @@ async function loadRoster() {
           ? "Bartender"
           : shift.role;
 
-      const status = String(
-        shift.shift_status || ""
-      ).toLowerCase();
+      const status = String(shift.shift_status || "").toLowerCase();
 
       const actions = status === "scheduled"
         ? `
@@ -1216,12 +1377,9 @@ $("rosterBody").addEventListener("click", async event => {
   const shiftId = cancelButton.dataset.id;
   const staffName = cancelButton.dataset.name;
 
-  if (!confirm(
-    `Cancel the scheduled shift for ${staffName}?`
-  )) return;
+  if (!confirm(`Cancel the scheduled shift for ${staffName}?`)) return;
 
   cancelButton.disabled = true;
-
   showMessage("rosterMessage", "Cancelling shift...");
 
   try {
@@ -1267,9 +1425,7 @@ async function loadSessions() {
   showMessage("sessionMessage", "");
 
   try {
-    const { data, error } = await db.rpc(
-      "admin_list_staff_sessions"
-    );
+    const { data, error } = await db.rpc("admin_list_staff_sessions");
 
     if (error) throw error;
 
@@ -1331,13 +1487,10 @@ async function loadSessions() {
   }
 }
 
-// REVOKE STAFF SESSION
-
 $("sessionsBody").addEventListener("click", async event => {
   const button = event.target.closest(".revoke-btn");
 
   if (!button) return;
-
   if (!confirm("Revoke this staff session?")) return;
 
   button.disabled = true;
@@ -1370,11 +1523,7 @@ $("staffForm").addEventListener("submit", async event => {
   event.preventDefault();
 
   $("createStaffBtn").disabled = true;
-
-  showMessage(
-    "staffFormMessage",
-    "Creating staff account..."
-  );
+  showMessage("staffFormMessage", "Creating staff account...");
 
   try {
     const { data, error } = await db.functions.invoke(
@@ -1439,9 +1588,7 @@ async function loadStaff() {
   showMessage("staffMessage", "");
 
   try {
-    const { data, error } = await db.rpc(
-      "admin_list_staff"
-    );
+    const { data, error } = await db.rpc("admin_list_staff");
 
     if (error) throw error;
 
@@ -1463,9 +1610,7 @@ async function loadStaff() {
         ? new Date(staff.created_at).toLocaleDateString()
         : "-";
 
-      const accountStatus = staff.active
-        ? "Active"
-        : "Inactive";
+      const accountStatus = staff.active ? "Active" : "Inactive";
 
       let action = "-";
 
@@ -1514,12 +1659,8 @@ async function loadStaff() {
 // ACTIVATE / DEACTIVATE STAFF
 
 $("staffBody").addEventListener("click", async event => {
-  const deactivateButton =
-    event.target.closest(".deactivate-btn");
-
-  const reactivateButton =
-    event.target.closest(".reactivate-btn");
-
+  const deactivateButton = event.target.closest(".deactivate-btn");
+  const reactivateButton = event.target.closest(".reactivate-btn");
   const button = deactivateButton || reactivateButton;
 
   if (!button) return;
@@ -1534,7 +1675,6 @@ $("staffBody").addEventListener("click", async event => {
   if (!confirm(confirmation)) return;
 
   button.disabled = true;
-
   showMessage("staffMessage", "Updating staff account...");
 
   try {
@@ -1573,13 +1713,36 @@ $("staffBody").addEventListener("click", async event => {
 $("refreshBtn").addEventListener("click", loadSessions);
 $("refreshStaffBtn").addEventListener("click", loadStaff);
 
+// ADMIN NAVIGATION TABS
+
+document.querySelectorAll(".tab-button").forEach(button => {
+  button.addEventListener("click", () => {
+    const targetId = button.dataset.tab;
+
+    document.querySelectorAll(".tab-button").forEach(item =>
+      item.classList.toggle("active", item === button)
+    );
+
+    document.querySelectorAll(".tab-panel").forEach(panel =>
+      panel.classList.toggle("active", panel.id === targetId)
+    );
+
+    if (targetId === "archivePanel") renderArchive();
+  });
+});
+
+$("refreshArchiveBtn").addEventListener("click", async () => {
+  await loadEvents();
+  await loadRoster();
+  showMessage("archiveEventMessage", "Archive refreshed.", true);
+});
+
 // LOGIN
 
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
 
   $("loginBtn").disabled = true;
-
   showMessage("loginMessage", "Signing in...");
 
   try {
