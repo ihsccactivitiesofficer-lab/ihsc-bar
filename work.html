@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IHSC Bar | Staff Work Area</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  background:#f3f4f6;
+  color:#1f2937;
+  font-family:Arial,sans-serif;
+}
+.container{
+  width:100%;
+  max-width:900px;
+  margin:auto;
+  padding:24px 16px 48px;
+}
+.panel{
+  background:white;
+  border-radius:12px;
+  padding:24px;
+  margin-bottom:20px;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+}
+h1{font-size:26px;margin-top:0}
+h2{font-size:21px}
+.muted{color:#6b7280;font-size:14px}
+.role{
+  font-size:28px;
+  font-weight:bold;
+  color:#17623a;
+  margin:12px 0;
+}
+.notice{
+  background:#f0fdf4;
+  border-left:4px solid #16a34a;
+  padding:14px;
+  border-radius:5px;
+  margin:18px 0;
+}
+.message{
+  padding:14px;
+  border-radius:7px;
+  background:#eff6ff;
+  color:#1e40af;
+  white-space:pre-wrap;
+}
+.error{background:#fef2f2;color:#991b1b}
+.work-area{
+  border:1px solid #e5e7eb;
+  border-radius:9px;
+  padding:20px;
+  margin-top:20px;
+}
+.hidden{display:none!important}
+@media(max-width:600px){
+  .panel{padding:18px}
+}
+</style>
+</head>
+
+<body>
+<main class="container">
+
+  <div class="panel">
+    <h1>IHSC Bar</h1>
+    <p class="muted" id="staffWelcome">Verifying your shift access...</p>
+    <div class="role" id="staffRole"></div>
+    <div class="notice">
+      Your secure work session is active.
+      Access will end automatically when your rostered shift finishes
+      or an administrator revokes your access.
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 id="workTitle">Loading work area...</h2>
+    <div id="workArea" class="work-area">
+      Please wait while your access is verified.
+    </div>
+    <div id="statusMessage" class="message hidden"></div>
+  </div>
+
+</main>
+
+<script>
+const SUPABASE_URL='https://smypbibuekrnslzcxooj.supabase.co';
+const SUPABASE_KEY='sb_publishable_Njh8VlRXH38t6RFXrrmtQQ_hZ3GgiUs';
+
+const supabaseClient=window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const SESSION_STORAGE_KEY='ihsc_active_shift_session';
+
+let activeSession=null;
+let sessionCheckInterval=null;
+let checkingSession=false;
+
+function showMessage(message,isError=false){
+  const el=document.getElementById('statusMessage');
+  el.textContent=message;
+  el.classList.remove('hidden','error');
+  if(isError)el.classList.add('error');
+}
+
+function roleLabel(role){
+  if(role==='card_seller')return 'Card Seller';
+  if(role==='bartender')return 'Bartender';
+  return 'Staff';
+}
+
+function showAccessDenied(message){
+  if(sessionCheckInterval){
+    clearInterval(sessionCheckInterval);
+    sessionCheckInterval=null;
+  }
+
+  activeSession=null;
+  sessionStorage.removeItem(SESSION_STORAGE_KEY);
+
+  document.getElementById('staffWelcome').textContent='Access unavailable';
+  document.getElementById('staffRole').textContent='';
+  document.getElementById('workTitle').textContent='Shift access unavailable';
+  document.getElementById('workArea').textContent=message;
+  showMessage(message,true);
+}
+
+async function validateSession(){
+  if(checkingSession)return;
+  checkingSession=true;
+
+  try{
+    const {data:authData,error:authError}=await supabaseClient.auth.getSession();
+
+    if(authError)throw authError;
+
+    if(!authData.session){
+      throw new Error('You are not logged in. Please return to the staff login page.');
+    }
+
+    const saved=sessionStorage.getItem(SESSION_STORAGE_KEY);
+
+    if(!saved){
+      throw new Error('No active shift session was found. Please start your shift from the staff dashboard.');
+    }
+
+    const parsed=JSON.parse(saved);
+
+    if(!parsed.session_id){
+      throw new Error('Your saved shift session is invalid.');
+    }
+
+    const {data,error}=await supabaseClient.rpc(
+      'staff_validate_shift_session',
+      {p_session_id:parsed.session_id}
+    );
+
+    if(error)throw error;
+
+    const result=Array.isArray(data)?data[0]:data;
+
+    if(!result||result.valid!==true){
+      throw new Error('Your shift has ended or your access has been revoked.');
+    }
+
+    if(result.role!=='card_seller'&&result.role!=='bartender'){
+      throw new Error('Your staff role could not be verified. Please contact an administrator.');
+    }
+
+    activeSession={
+      ...parsed,
+      ...result
+    };
+
+    document.getElementById('staffWelcome').textContent=
+      'Welcome to your secure work area.';
+
+    document.getElementById('staffRole').textContent=
+      roleLabel(result.role);
+
+    displayWorkArea(result.role);
+
+    return true;
+
+  }catch(error){
+    console.error('Shift validation error:',error);
+    showAccessDenied(error.message||'Unable to verify your shift.');
+    return false;
+
+  }finally{
+    checkingSession=false;
+  }
+}
+
+function displayWorkArea(role){
+  const title=document.getElementById('workTitle');
+  const area=document.getElementById('workArea');
+
+  area.replaceChildren();
+
+  if(role==='card_seller'){
+    title.textContent='Card Seller Work Area';
+
+    const heading=document.createElement('h3');
+    heading.textContent='Card Sales';
+
+    const description=document.createElement('p');
+    description.textContent=
+      'Your customer scanning, package selection and payment tools will appear here.';
+
+    const status=document.createElement('p');
+    status.className='muted';
+    status.textContent='Card Seller tools are not yet activated.';
+
+    area.append(heading,description,status);
+
+  }else if(role==='bartender'){
+    title.textContent='Bartender Work Area';
+
+    const heading=document.createElement('h3');
+    heading.textContent='Drink Service';
+
+    const description=document.createElement('p');
+    description.textContent=
+      'Your customer scanning, drink menu and icon deduction tools will appear here.';
+
+    const status=document.createElement('p');
+    status.className='muted';
+    status.textContent='Bartender tools are not yet activated.';
+
+    area.append(heading,description,status);
+  }
+}
+
+function startMonitoring(){
+  if(sessionCheckInterval){
+    clearInterval(sessionCheckInterval);
+  }
+
+  sessionCheckInterval=setInterval(async()=>{
+    if(!activeSession)return;
+    await validateSession();
+  },30000);
+}
+
+supabaseClient.auth.onAuthStateChange(event=>{
+  if(event==='SIGNED_OUT'){
+    showAccessDenied('You have been signed out. Your work area is no longer available.');
+  }
+});
+
+async function initialiseWorkPage(){
+  const valid=await validateSession();
+
+  if(valid){
+    startMonitoring();
+  }
+}
+
+initialiseWorkPage();
+</script>
+</body>
+</html>
