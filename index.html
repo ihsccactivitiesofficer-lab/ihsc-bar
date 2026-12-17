@@ -182,46 +182,63 @@ function showScreen(screen){
 [loginScreen,passwordScreen,dashboardScreen].forEach(s=>s.classList.add('hidden'));
 screen.classList.remove('hidden');
 }
+
 function showMessage(el,msg,isError=false){
-el.textContent=msg;el.classList.remove('hidden','error');
+el.textContent=msg;
+el.classList.remove('hidden','error');
 if(isError)el.classList.add('error');
 }
+
 function clearMessage(el){
-el.textContent='';el.classList.add('hidden');el.classList.remove('error');
+el.textContent='';
+el.classList.add('hidden');
+el.classList.remove('error');
 }
+
 function makeElement(tag,className,text){
 const el=document.createElement(tag);
 if(className)el.className=className;
 if(text!==undefined)el.textContent=text;
 return el;
 }
+
 function formatEventDate(value){
 if(!value)return '';
 const p=value.split('-').map(Number);
 if(p.length!==3||p.some(Number.isNaN))return value;
 return new Date(p[0],p[1]-1,p[2]).toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});
 }
+
 function formatEventDates(start,end){
 const a=formatEventDate(start),b=end?formatEventDate(end):'';
 return !b||start===end?a:a+' – '+b;
 }
+
 function formatShiftTime(value){
 if(!value)return 'Time unavailable';
 const d=new Date(value);
 if(Number.isNaN(d.getTime()))return 'Time unavailable';
 return new Intl.DateTimeFormat('en-AU',{
-timeZone:MELBOURNE_TIME_ZONE,day:'numeric',month:'short',
-hour:'numeric',minute:'2-digit',hour12:true,timeZoneName:'short'
+timeZone:MELBOURNE_TIME_ZONE,
+day:'numeric',
+month:'short',
+hour:'numeric',
+minute:'2-digit',
+hour12:true,
+timeZoneName:'short'
 }).format(d);
 }
+
 function roleLabel(role){
 return role==='card_seller'?'Card Seller':role==='bartender'?'Bartender':role||'Staff';
 }
+
 function isShiftCurrentlyActive(shift){
 const now=Date.now();
 return new Date(shift.starts_at).getTime()<=now&&
 new Date(shift.ends_at).getTime()>now;
 }
+
 async function getMyProfile(){
 const {data,error}=await supabaseClient.rpc('staff_get_my_profile');
 if(error)throw error;
@@ -229,34 +246,59 @@ const p=Array.isArray(data)?data[0]:data;
 if(!p)throw new Error('Your staff profile could not be found.');
 return p;
 }
+
 async function checkStaffProfile(){
 try{
 const {data,error}=await supabaseClient.auth.getSession();
 if(error)throw error;
-if(!data.session){currentProfile=null;showScreen(loginScreen);return;}
+
+if(!data.session){
+currentProfile=null;
+showScreen(loginScreen);
+return;
+}
+
 const profile=await getMyProfile();
+
 if(!profile.active){
 await supabaseClient.auth.signOut();
 throw new Error('Your staff account is inactive. Please contact an administrator.');
 }
+
 if(profile.is_admin){
 await supabaseClient.auth.signOut();
 throw new Error('Please use the administrator login page.');
 }
+
 currentProfile=profile;
-if(profile.must_change_password){showScreen(passwordScreen);return;}
+
+if(profile.must_change_password){
+showScreen(passwordScreen);
+return;
+}
+
+// Check for an existing shift before displaying the dashboard.
+const hasActiveShift=await restoreShiftSession();
+
+if(hasActiveShift)return;
+
 await loadDashboard();
-await restoreShiftSession();
+
 }catch(error){
 console.error('Profile check error:',error);
-currentProfile=null;showScreen(loginScreen);
+currentProfile=null;
+showScreen(loginScreen);
 showMessage(loginMessage,error.message||'Unable to verify your account.',true);
 }
 }
+
 async function loadDashboard(){
 showScreen(dashboardScreen);
+
 document.getElementById('welcomeMessage').textContent='Welcome, '+(currentProfile.full_name||'Staff member');
+
 clearMessage(dashboardMessage);
+
 document.getElementById('eventsList').replaceChildren(makeElement('p','muted','Loading events...'));
 document.getElementById('rostersList').replaceChildren(makeElement('p','muted','Loading rosters...'));
 document.getElementById('myShiftsList').replaceChildren(makeElement('p','muted','Loading your shifts...'));
@@ -265,12 +307,17 @@ const [eventsResult,rostersResult]=await Promise.all([
 supabaseClient.rpc('staff_list_events'),
 supabaseClient.rpc('staff_list_shared_rosters')
 ]);
+
 const errors=[];
+
 if(eventsResult.error){
 console.error(eventsResult.error);
 document.getElementById('eventsList').replaceChildren(makeElement('p','muted','Unable to load events.'));
 errors.push('Events could not be loaded.');
-}else renderEvents(eventsResult.data||[]);
+}else{
+renderEvents(eventsResult.data||[]);
+}
+
 if(rostersResult.error){
 console.error(rostersResult.error);
 document.getElementById('rostersList').replaceChildren(makeElement('p','muted','Unable to load rosters.'));
@@ -281,36 +328,72 @@ sharedRosterData=rostersResult.data||[];
 renderRosters(sharedRosterData);
 renderMyShifts(sharedRosterData);
 }
+
 if(errors.length)showMessage(dashboardMessage,errors.join(' '),true);
 }
+
 function renderEvents(events){
-const c=document.getElementById('eventsList');c.replaceChildren();
-if(!events.length){c.appendChild(makeElement('p','muted','There are no upcoming or current published events.'));return;}
+const c=document.getElementById('eventsList');
+c.replaceChildren();
+
+if(!events.length){
+c.appendChild(makeElement('p','muted','There are no upcoming or current published events.'));
+return;
+}
+
 events.forEach(event=>{
 const card=makeElement('div','event-card');
+
 card.appendChild(makeElement('h3','',event.event_name||'Untitled event'));
 card.appendChild(makeElement('p','muted',formatEventDates(event.start_date,event.end_date)));
 card.appendChild(makeElement('span','status '+(event.event_status||''),event.event_status||'Status unavailable'));
 card.appendChild(makeElement('p','',event.is_rostered?'You are rostered for this event.':'You are not currently rostered for this event.'));
+
 c.appendChild(card);
 });
 }
+
 function renderRosters(rosters){
-const c=document.getElementById('rostersList');c.replaceChildren();
-if(!rosters.length){c.appendChild(makeElement('p','muted','There are no upcoming or current shared rosters.'));return;}
+const c=document.getElementById('rostersList');
+c.replaceChildren();
+
+if(!rosters.length){
+c.appendChild(makeElement('p','muted','There are no upcoming or current shared rosters.'));
+return;
+}
+
 const grouped=new Map();
+
 rosters.forEach(row=>{
-if(!grouped.has(row.event_id))grouped.set(row.event_id,{event_name:row.event_name,start_date:row.start_date,end_date:row.end_date,staff:[]});
+if(!grouped.has(row.event_id)){
+grouped.set(row.event_id,{
+event_name:row.event_name,
+start_date:row.start_date,
+end_date:row.end_date,
+staff:[]
+});
+}
 grouped.get(row.event_id).staff.push(row);
 });
+
 grouped.forEach(event=>{
 const card=makeElement('div','roster-card');
+
 card.appendChild(makeElement('h3','',event.event_name||'Untitled event'));
 card.appendChild(makeElement('p','muted',formatEventDates(event.start_date,event.end_date)));
+
 ['card_seller','bartender'].forEach(role=>{
-const people=event.staff.filter(p=>p.role===role).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
+const people=event.staff
+.filter(p=>p.role===role)
+.sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
+
 card.appendChild(makeElement('div','roster-role',role==='card_seller'?'Card Sellers':'Bartenders'));
-if(!people.length){card.appendChild(makeElement('p','muted','No staff rostered.'));return;}
+
+if(!people.length){
+card.appendChild(makeElement('p','muted','No staff rostered.'));
+return;
+}
+
 people.forEach(person=>{
 const row=makeElement('div','roster-row');
 row.appendChild(makeElement('strong','',person.staff_name||'Staff member'));
@@ -318,26 +401,39 @@ row.appendChild(makeElement('div','muted',formatShiftTime(person.starts_at)+' �
 card.appendChild(row);
 });
 });
+
 c.appendChild(card);
 });
 }
+
 function renderMyShifts(rosters){
-const c=document.getElementById('myShiftsList');c.replaceChildren();
+const c=document.getElementById('myShiftsList');
+c.replaceChildren();
+
 const mine=rosters.filter(r=>r.staff_id===currentProfile.id);
+
 if(!mine.length){
 c.appendChild(makeElement('p','muted','You do not have any upcoming or current rostered shifts.'));
 return;
 }
+
 mine.sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
+
 mine.forEach(shift=>{
 const card=makeElement('div','shift-card');
-if(isShiftCurrentlyActive(shift)&&shift.event_status==='open')card.classList.add('shift-active');
+
+if(isShiftCurrentlyActive(shift)&&shift.event_status==='open'){
+card.classList.add('shift-active');
+}
+
 card.appendChild(makeElement('h3','',shift.event_name));
 card.appendChild(makeElement('p','',roleLabel(shift.role)));
 card.appendChild(makeElement('p','muted',formatShiftTime(shift.starts_at)+' – '+formatShiftTime(shift.ends_at)));
+
 const now=Date.now();
 const starts=new Date(shift.starts_at).getTime();
 const ends=new Date(shift.ends_at).getTime();
+
 if(shift.event_status!=='open'){
 card.appendChild(makeElement('p','muted','This event must be Open before a shift can start.'));
 }else if(now<starts){
@@ -350,52 +446,110 @@ btn.type='button';
 btn.addEventListener('click',()=>startShift(btn));
 card.appendChild(btn);
 }
+
 c.appendChild(card);
 });
 }
+
+// Start a shift and redirect to the dedicated work page.
 async function startShift(button){
-button.disabled=true;button.textContent='Starting shift...';clearMessage(shiftMessage);
+button.disabled=true;
+button.textContent='Starting shift...';
+clearMessage(shiftMessage);
+
 try{
 const {data,error}=await supabaseClient.rpc('staff_start_shift_session');
+
 if(error)throw error;
+
 const result=Array.isArray(data)?data[0]:data;
-if(!result||!result.session_id)throw new Error('Supabase did not return a shift session.');
+
+if(!result||!result.session_id){
+throw new Error('Supabase did not return a shift session.');
+}
+
 activeShiftSession=result;
-sessionStorage.setItem(SESSION_STORAGE_KEY,JSON.stringify(result));
-await showOperationalScreen(result);
+
+sessionStorage.setItem(
+SESSION_STORAGE_KEY,
+JSON.stringify(result)
+);
+
+// Open the separate operational work page.
+window.location.replace('work.html');
+
 }catch(error){
 console.error('Start shift error:',error);
 showMessage(shiftMessage,error.message||'Unable to start your shift.',true);
-button.disabled=false;button.textContent='Start Shift';
+button.disabled=false;
+button.textContent='Start Shift';
 }
 }
+
+// Check whether a previously started shift is still valid.
 async function restoreShiftSession(){
 const saved=sessionStorage.getItem(SESSION_STORAGE_KEY);
-if(!saved)return;
+
+if(!saved)return false;
+
 try{
 const parsed=JSON.parse(saved);
-if(!parsed.session_id)throw new Error('Invalid saved session');
+
+if(!parsed.session_id){
+throw new Error('Invalid saved session');
+}
+
+// Confirm the session is still valid with Supabase.
 await validateShiftSession(parsed.session_id);
+
+// Return staff to their dedicated work page.
+window.location.replace('work.html');
+
+return true;
+
 }catch(error){
 console.warn('Saved shift session is no longer valid:',error);
+
 clearActiveShiftSession();
-showMessage(shiftMessage,'Your previous shift session is no longer active. Please start an eligible shift when available.');
+
+showMessage(
+shiftMessage,
+'Your previous shift session is no longer active. Please start an eligible shift when available.'
+);
+
+return false;
 }
 }
+
 async function validateShiftSession(sessionId){
-const {data,error}=await supabaseClient.rpc('staff_validate_shift_session',{p_session_id:sessionId});
+const {data,error}=await supabaseClient.rpc(
+'staff_validate_shift_session',
+{p_session_id:sessionId}
+);
+
 if(error)throw error;
+
 const result=Array.isArray(data)?data[0]:data;
-if(!result||result.valid!==true)throw new Error('Your shift session is no longer valid.');
+
+if(!result||result.valid!==true){
+throw new Error('Your shift session is no longer valid.');
+}
+
 return result;
 }
+
 async function showOperationalScreen(session){
 const validated=await validateShiftSession(session.session_id);
+
 activeShiftSession={...session,...validated};
+
 document.getElementById('operationsPanel').classList.remove('hidden');
 document.getElementById('operationEvent').textContent='Your event access is active.';
 document.getElementById('operationRole').textContent=roleLabel(validated.role);
-const area=document.getElementById('roleWorkArea');area.replaceChildren();
+
+const area=document.getElementById('roleWorkArea');
+area.replaceChildren();
+
 if(validated.role==='card_seller'){
 area.appendChild(makeElement('h3','','Card Seller Work Area'));
 area.appendChild(makeElement('p','muted','Your Card Seller tools will be added here in the next development stage.'));
@@ -405,87 +559,179 @@ area.appendChild(makeElement('p','muted','Your Bartender tools will be added her
 }else{
 area.appendChild(makeElement('p','muted','Unrecognised staff role. Please contact an administrator.'));
 }
+
 clearMessage(sessionMessage);
 startSessionMonitoring();
-document.getElementById('operationsPanel').scrollIntoView({behavior:'smooth',block:'start'});
+
+document.getElementById('operationsPanel').scrollIntoView({
+behavior:'smooth',
+block:'start'
+});
 }
+
 function startSessionMonitoring(){
 if(sessionCheckInterval)clearInterval(sessionCheckInterval);
+
 sessionCheckInterval=setInterval(async()=>{
 if(!activeShiftSession)return;
+
 try{
 await validateShiftSession(activeShiftSession.session_id);
 }catch(error){
 console.warn('Shift session ended:',error);
+
 clearActiveShiftSession();
-showMessage(shiftMessage,'Your shift access has ended or been revoked. Please contact an administrator if you believe this is incorrect.');
+
+showMessage(
+shiftMessage,
+'Your shift access has ended or been revoked. Please contact an administrator if you believe this is incorrect.'
+);
 }
 },30000);
 }
+
 function clearActiveShiftSession(){
-if(sessionCheckInterval){clearInterval(sessionCheckInterval);sessionCheckInterval=null;}
+if(sessionCheckInterval){
+clearInterval(sessionCheckInterval);
+sessionCheckInterval=null;
+}
+
 activeShiftSession=null;
 sessionStorage.removeItem(SESSION_STORAGE_KEY);
+
 document.getElementById('operationsPanel').classList.add('hidden');
 }
+
 document.getElementById('endShiftButton').addEventListener('click',()=>{
 clearActiveShiftSession();
-showMessage(shiftMessage,'You have left the operational screen. Your server-side session remains subject to its normal expiry and single-device rule.');
+
+showMessage(
+shiftMessage,
+'You have left the operational screen. Your server-side session remains subject to its normal expiry and single-device rule.'
+);
 });
+
 document.getElementById('loginForm').addEventListener('submit',async event=>{
-event.preventDefault();clearMessage(loginMessage);
-const btn=document.getElementById('loginButton');btn.disabled=true;btn.textContent='Logging In...';
+event.preventDefault();
+clearMessage(loginMessage);
+
+const btn=document.getElementById('loginButton');
+btn.disabled=true;
+btn.textContent='Logging In...';
+
 try{
 const {error}=await supabaseClient.auth.signInWithPassword({
 email:document.getElementById('email').value.trim(),
 password:document.getElementById('password').value
 });
+
 if(error)throw error;
+
 await checkStaffProfile();
+
 }catch(error){
-console.error(error);showMessage(loginMessage,error.message||'Login failed.',true);
-}finally{btn.disabled=false;btn.textContent='Log In';}
+console.error(error);
+showMessage(loginMessage,error.message||'Login failed.',true);
+}finally{
+btn.disabled=false;
+btn.textContent='Log In';
+}
 });
+
 document.getElementById('passwordForm').addEventListener('submit',async event=>{
-event.preventDefault();clearMessage(passwordMessage);
+event.preventDefault();
+clearMessage(passwordMessage);
+
 const password=document.getElementById('newPassword').value;
 const confirm=document.getElementById('confirmPassword').value;
-if(password.length<12||password.length>128){showMessage(passwordMessage,'Your password must be between 12 and 128 characters.',true);return;}
-if(password!==confirm){showMessage(passwordMessage,'The passwords do not match.',true);return;}
-const btn=document.getElementById('passwordButton');btn.disabled=true;btn.textContent='Saving...';
+
+if(password.length<12||password.length>128){
+showMessage(passwordMessage,'Your password must be between 12 and 128 characters.',true);
+return;
+}
+
+if(password!==confirm){
+showMessage(passwordMessage,'The passwords do not match.',true);
+return;
+}
+
+const btn=document.getElementById('passwordButton');
+btn.disabled=true;
+btn.textContent='Saving...';
+
 try{
-const {error}=await supabaseClient.functions.invoke('staff-change-password',{body:{new_password:password}});
+const {error}=await supabaseClient.functions.invoke(
+'staff-change-password',
+{body:{new_password:password}}
+);
+
 if(error)throw error;
+
 document.getElementById('newPassword').value='';
 document.getElementById('confirmPassword').value='';
+
 showMessage(passwordMessage,'Password updated successfully. Loading your dashboard...');
+
 await checkStaffProfile();
+
 }catch(error){
-console.error(error);showMessage(passwordMessage,error.message||'Unable to change your password.',true);
-}finally{btn.disabled=false;btn.textContent='Save New Password';}
+console.error(error);
+showMessage(passwordMessage,error.message||'Unable to change your password.',true);
+}finally{
+btn.disabled=false;
+btn.textContent='Save New Password';
+}
 });
+
 document.getElementById('refreshButton').addEventListener('click',async()=>{
-const btn=document.getElementById('refreshButton');btn.disabled=true;btn.textContent='Refreshing...';
-try{await loadDashboard();}
-catch(error){console.error(error);showMessage(dashboardMessage,'Unable to refresh the dashboard.',true);}
-finally{btn.disabled=false;btn.textContent='Refresh';}
+const btn=document.getElementById('refreshButton');
+btn.disabled=true;
+btn.textContent='Refreshing...';
+
+try{
+await loadDashboard();
+}catch(error){
+console.error(error);
+showMessage(dashboardMessage,'Unable to refresh the dashboard.',true);
+}finally{
+btn.disabled=false;
+btn.textContent='Refresh';
+}
 });
+
 document.getElementById('logoutButton').addEventListener('click',async()=>{
-const btn=document.getElementById('logoutButton');btn.disabled=true;
+const btn=document.getElementById('logoutButton');
+btn.disabled=true;
+
 try{
 clearActiveShiftSession();
-const {error}=await supabaseClient.auth.signOut();if(error)throw error;
-currentProfile=null;showScreen(loginScreen);
-document.getElementById('password').value='';clearMessage(loginMessage);
-}catch(error){console.error(error);showMessage(dashboardMessage,'Unable to log out. Please try again.',true);}
-finally{btn.disabled=false;}
+
+const {error}=await supabaseClient.auth.signOut();
+
+if(error)throw error;
+
+currentProfile=null;
+showScreen(loginScreen);
+
+document.getElementById('password').value='';
+clearMessage(loginMessage);
+
+}catch(error){
+console.error(error);
+showMessage(dashboardMessage,'Unable to log out. Please try again.',true);
+}finally{
+btn.disabled=false;
+}
 });
+
 document.querySelectorAll('.staff-tab-button').forEach(button=>{
 button.addEventListener('click',()=>{
 const targetId=button.dataset.tab;
+
 document.querySelectorAll('.staff-tab-button').forEach(item=>{
 item.classList.toggle('active',item===button);
 });
+
 document.querySelectorAll('.staff-tab-panel').forEach(panel=>{
 panel.classList.toggle('active',panel.id===targetId);
 });
@@ -494,10 +740,14 @@ panel.classList.toggle('active',panel.id===targetId);
 
 supabaseClient.auth.onAuthStateChange(event=>{
 if(event==='SIGNED_OUT'){
-clearActiveShiftSession();currentProfile=null;showScreen(loginScreen);
+clearActiveShiftSession();
+currentProfile=null;
+showScreen(loginScreen);
 }
 });
+
 checkStaffProfile();
 </script>
+
 </body>
 </html>
