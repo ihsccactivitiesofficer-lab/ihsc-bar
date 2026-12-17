@@ -9,6 +9,7 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
   margin:0;
   min-height:100vh;
@@ -16,12 +17,14 @@ body{
   color:#1f2937;
   font-family:Arial,sans-serif;
 }
+
 .container{
   width:100%;
   max-width:900px;
   margin:auto;
   padding:24px 16px 48px;
 }
+
 .panel{
   background:white;
   border-radius:12px;
@@ -29,15 +32,20 @@ body{
   margin-bottom:20px;
   box-shadow:0 2px 8px rgba(0,0,0,.06);
 }
+
 h1{font-size:26px;margin-top:0}
 h2{font-size:21px}
+h3{font-size:18px}
+
 .muted{color:#6b7280;font-size:14px}
+
 .role{
   font-size:28px;
   font-weight:bold;
   color:#17623a;
   margin:12px 0;
 }
+
 .notice{
   background:#f0fdf4;
   border-left:4px solid #16a34a;
@@ -45,23 +53,218 @@ h2{font-size:21px}
   border-radius:5px;
   margin:18px 0;
 }
+
 .message{
   padding:14px;
   border-radius:7px;
   background:#eff6ff;
   color:#1e40af;
   white-space:pre-wrap;
+  margin-top:16px;
 }
+
 .error{background:#fef2f2;color:#991b1b}
+.success{background:#f0fdf4;color:#166534}
+
 .work-area{
   border:1px solid #e5e7eb;
   border-radius:9px;
   padding:20px;
   margin-top:20px;
 }
+
 .hidden{display:none!important}
+
+label{
+  display:block;
+  font-weight:bold;
+  margin:14px 0 7px;
+}
+
+input,select{
+  width:100%;
+  padding:12px;
+  border:1px solid #d1d5db;
+  border-radius:7px;
+  font-size:16px;
+  background:white;
+}
+
+button{
+  border:0;
+  border-radius:7px;
+  padding:12px 18px;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+  background:#17623a;
+  color:white;
+}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.primary-button{
+  width:100%;
+  margin-top:16px;
+}
+
+.secondary-button{
+  background:#e5e7eb;
+  color:#1f2937;
+}
+
+.student-result{
+  border:1px solid #e5e7eb;
+  border-radius:8px;
+  padding:14px;
+  margin-top:10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+.student-result button{
+  flex-shrink:0;
+}
+
+.student-details{
+  flex:1;
+  min-width:0;
+}
+
+.student-name{
+  font-weight:bold;
+  margin-bottom:5px;
+}
+
+.balance-box{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin:16px 0;
+}
+
+.balance{
+  padding:16px;
+  border-radius:8px;
+  background:#f3f4f6;
+  text-align:center;
+}
+
+.balance strong{
+  display:block;
+  font-size:26px;
+  margin-top:6px;
+}
+
+.package-card{
+  border:1px solid #e5e7eb;
+  border-radius:8px;
+  padding:16px;
+  margin:12px 0;
+}
+
+.package-header{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:center;
+}
+
+.package-name{
+  font-weight:bold;
+  font-size:16px;
+}
+
+.package-price{
+  font-weight:bold;
+  white-space:nowrap;
+}
+
+.quantity-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-top:12px;
+}
+
+.quantity-row input{
+  width:90px;
+}
+
+.total-box{
+  background:#f9fafb;
+  border:1px solid #e5e7eb;
+  border-radius:8px;
+  padding:18px;
+  margin-top:20px;
+}
+
+.total-line{
+  display:flex;
+  justify-content:space-between;
+  margin:8px 0;
+}
+
+.total-amount{
+  font-size:25px;
+  font-weight:bold;
+}
+
+.age-check{
+  background:#fff7ed;
+  border:1px solid #fed7aa;
+  border-radius:8px;
+  padding:15px;
+  margin-top:16px;
+}
+
+.age-check label{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  font-weight:normal;
+  margin:0;
+}
+
+.age-check input{
+  width:auto;
+  margin-top:3px;
+}
+
+.warning{
+  background:#fef2f2;
+  color:#991b1b;
+  padding:12px;
+  border-radius:7px;
+  margin-top:12px;
+}
+
+.payment-note{
+  background:#f3f4f6;
+  border-radius:7px;
+  padding:12px;
+  margin-top:12px;
+  font-size:14px;
+  color:#4b5563;
+}
+
+.section-divider{
+  border:0;
+  border-top:1px solid #e5e7eb;
+  margin:24px 0;
+}
+
 @media(max-width:600px){
   .panel{padding:18px}
+  .balance-box{grid-template-columns:1fr 1fr}
+  .student-result{align-items:flex-start;flex-direction:column}
+  .student-result button{width:100%}
+  .package-header{align-items:flex-start;flex-direction:column}
 }
 </style>
 </head>
@@ -73,6 +276,7 @@ h2{font-size:21px}
     <h1>IHSC Bar</h1>
     <p class="muted" id="staffWelcome">Verifying your shift access...</p>
     <div class="role" id="staffRole"></div>
+
     <div class="notice">
       Your secure work session is active.
       Access will end automatically when your rostered shift finishes
@@ -82,9 +286,11 @@ h2{font-size:21px}
 
   <div class="panel">
     <h2 id="workTitle">Loading work area...</h2>
+
     <div id="workArea" class="work-area">
       Please wait while your access is verified.
     </div>
+
     <div id="statusMessage" class="message hidden"></div>
   </div>
 
@@ -105,11 +311,26 @@ let activeSession=null;
 let sessionCheckInterval=null;
 let checkingSession=false;
 
+let selectedStudent=null;
+let availablePackages=[];
+let pendingCashPurchaseId=null;
+let submittingPurchase=false;
+
 function showMessage(message,isError=false){
   const el=document.getElementById('statusMessage');
+
   el.textContent=message;
-  el.classList.remove('hidden','error');
-  if(isError)el.classList.add('error');
+  el.classList.remove('hidden','error','success');
+
+  if(isError){
+    el.classList.add('error');
+  }else{
+    el.classList.add('success');
+  }
+}
+
+function hideMessage(){
+  document.getElementById('statusMessage').classList.add('hidden');
 }
 
 function roleLabel(role){
@@ -131,26 +352,33 @@ function showAccessDenied(message){
   document.getElementById('staffRole').textContent='';
   document.getElementById('workTitle').textContent='Shift access unavailable';
   document.getElementById('workArea').textContent=message;
+
   showMessage(message,true);
 }
 
 async function validateSession(){
-  if(checkingSession)return;
+  if(checkingSession)return false;
+
   checkingSession=true;
 
   try{
-    const {data:authData,error:authError}=await supabaseClient.auth.getSession();
+    const {data:authData,error:authError}=
+      await supabaseClient.auth.getSession();
 
     if(authError)throw authError;
 
     if(!authData.session){
-      throw new Error('You are not logged in. Please return to the staff login page.');
+      throw new Error(
+        'You are not logged in. Please return to the staff login page.'
+      );
     }
 
     const saved=sessionStorage.getItem(SESSION_STORAGE_KEY);
 
     if(!saved){
-      throw new Error('No active shift session was found. Please start your shift from the staff dashboard.');
+      throw new Error(
+        'No active shift session was found. Please start your shift from the staff dashboard.'
+      );
     }
 
     const parsed=JSON.parse(saved);
@@ -169,11 +397,15 @@ async function validateSession(){
     const result=Array.isArray(data)?data[0]:data;
 
     if(!result||result.valid!==true){
-      throw new Error('Your shift has ended or your access has been revoked.');
+      throw new Error(
+        'Your shift has ended or your access has been revoked.'
+      );
     }
 
     if(result.role!=='card_seller'&&result.role!=='bartender'){
-      throw new Error('Your staff role could not be verified. Please contact an administrator.');
+      throw new Error(
+        'Your staff role could not be verified. Please contact an administrator.'
+      );
     }
 
     activeSession={
@@ -205,26 +437,14 @@ function displayWorkArea(role){
   const title=document.getElementById('workTitle');
   const area=document.getElementById('workArea');
 
-  area.replaceChildren();
-
   if(role==='card_seller'){
     title.textContent='Card Seller Work Area';
-
-    const heading=document.createElement('h3');
-    heading.textContent='Card Sales';
-
-    const description=document.createElement('p');
-    description.textContent=
-      'Your customer scanning, package selection and payment tools will appear here.';
-
-    const status=document.createElement('p');
-    status.className='muted';
-    status.textContent='Card Seller tools are not yet activated.';
-
-    area.append(heading,description,status);
+    displayCardSellerArea();
 
   }else if(role==='bartender'){
     title.textContent='Bartender Work Area';
+
+    area.replaceChildren();
 
     const heading=document.createElement('h3');
     heading.textContent='Drink Service';
@@ -241,6 +461,617 @@ function displayWorkArea(role){
   }
 }
 
+function displayCardSellerArea(){
+  const area=document.getElementById('workArea');
+
+  area.innerHTML=`
+    <h3>Student Card Sales</h3>
+
+    <p class="muted">
+      Search for a student using their name, student number or QR code.
+    </p>
+
+    <label for="studentSearch">Find student</label>
+
+    <input
+      id="studentSearch"
+      type="text"
+      placeholder="Enter name, student number or QR code"
+      autocomplete="off"
+    >
+
+    <button type="button" class="primary-button" id="searchStudentButton">
+      Search students
+    </button>
+
+    <div id="studentResults"></div>
+
+    <div id="selectedStudentArea" class="hidden">
+      <hr class="section-divider">
+
+      <h3>Selected Student</h3>
+
+      <div id="studentInformation"></div>
+
+      <div class="balance-box">
+        <div class="balance">
+          <span>Alcoholic icons</span>
+          <strong id="alcoholicBalance">0</strong>
+        </div>
+
+        <div class="balance">
+          <span>Non-alcoholic icons</span>
+          <strong id="nonAlcoholicBalance">0</strong>
+        </div>
+      </div>
+
+      <hr class="section-divider">
+
+      <h3>Choose Packages</h3>
+
+      <p class="muted">
+        Select the quantity of each package the student wants to purchase.
+      </p>
+
+      <div id="packageList">
+        Loading available packages...
+      </div>
+
+      <div id="purchaseSummary" class="total-box hidden">
+        <h3>Purchase Summary</h3>
+
+        <div id="summaryLines"></div>
+
+        <hr class="section-divider">
+
+        <div class="total-line">
+          <span>Total icons</span>
+          <strong id="totalIcons">0</strong>
+        </div>
+
+        <div class="total-line">
+          <span>Total payment</span>
+          <strong class="total-amount" id="totalPrice">$0.00</strong>
+        </div>
+
+        <div id="ageCheckArea"></div>
+
+        <label for="paymentMethod">Payment method</label>
+
+        <select id="paymentMethod">
+          <option value="cash">Cash</option>
+          <option value="square" disabled>Square — coming soon</option>
+        </select>
+
+        <div class="payment-note">
+          Cash purchases can be confirmed here. Square purchases will be
+          enabled once secure Square payment verification is connected.
+        </div>
+
+        <button
+          type="button"
+          class="primary-button"
+          id="completePurchaseButton"
+        >
+          Confirm cash received and complete purchase
+        </button>
+      </div>
+
+      <div id="pendingPurchaseArea" class="hidden">
+        <div class="warning">
+          The purchase has been created but payment confirmation did not
+          complete. Do not create another purchase. You can retry confirmation
+          below after checking that cash was received.
+        </div>
+
+        <button
+          type="button"
+          class="primary-button"
+          id="retryConfirmationButton"
+        >
+          Retry cash confirmation
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('searchStudentButton')
+    .addEventListener('click',searchStudents);
+
+  document.getElementById('studentSearch')
+    .addEventListener('keydown',event=>{
+      if(event.key==='Enter')searchStudents();
+    });
+
+  loadPackages();
+}
+
+function getSessionId(){
+  return activeSession?.session_id;
+}
+
+async function searchStudents(){
+  hideMessage();
+
+  const search=document.getElementById('studentSearch').value.trim();
+  const results=document.getElementById('studentResults');
+
+  if(!search){
+    showMessage('Please enter a student name, number or QR code.',true);
+    return;
+  }
+
+  results.textContent='Searching...';
+
+  const {data,error}=await supabaseClient.rpc(
+    'staff_search_students',
+    {
+      p_session_id:getSessionId(),
+      p_search:search
+    }
+  );
+
+  if(error){
+    results.textContent='';
+    showMessage(error.message,true);
+    return;
+  }
+
+  results.replaceChildren();
+
+  if(!data||data.length===0){
+    results.textContent='No students found.';
+    return;
+  }
+
+  data.forEach(student=>{
+    const card=document.createElement('div');
+    card.className='student-result';
+
+    const details=document.createElement('div');
+    details.className='student-details';
+
+    const name=document.createElement('div');
+    name.className='student-name';
+    name.textContent=student.full_name;
+
+    const number=document.createElement('div');
+    number.className='muted';
+    number.textContent='Student number: '+student.student_number;
+
+    const status=document.createElement('div');
+    status.className='muted';
+    status.textContent=
+      student.active ? 'Active student' : 'Inactive student';
+
+    details.append(name,number,status);
+
+    const selectButton=document.createElement('button');
+    selectButton.type='button';
+    selectButton.textContent='Select student';
+    selectButton.disabled=!student.active;
+
+    selectButton.addEventListener('click',()=>{
+      selectStudent(student);
+    });
+
+    card.append(details,selectButton);
+    results.append(card);
+  });
+}
+
+function selectStudent(student){
+  if(!student.active){
+    showMessage('This student is inactive.',true);
+    return;
+  }
+
+  selectedStudent=student;
+  pendingCashPurchaseId=null;
+
+  document.getElementById('studentResults').replaceChildren();
+
+  document.getElementById('selectedStudentArea')
+    .classList.remove('hidden');
+
+  document.getElementById('studentInformation').textContent=
+    student.full_name+' — '+student.student_number;
+
+  document.getElementById('alcoholicBalance').textContent=
+    student.alcoholic_icons??0;
+
+  document.getElementById('nonAlcoholicBalance').textContent=
+    student.non_alcoholic_icons??0;
+
+  document.getElementById('purchaseSummary').classList.add('hidden');
+  document.getElementById('pendingPurchaseArea').classList.add('hidden');
+
+  updatePurchaseSummary();
+  hideMessage();
+}
+
+async function loadPackages(){
+  const packageList=document.getElementById('packageList');
+
+  const {data,error}=await supabaseClient.rpc(
+    'staff_list_card_packages',
+    {p_session_id:getSessionId()}
+  );
+
+  if(error){
+    packageList.textContent='Unable to load packages: '+error.message;
+    return;
+  }
+
+  availablePackages=data||[];
+
+  packageList.replaceChildren();
+
+  if(availablePackages.length===0){
+    packageList.textContent=
+      'There are currently no available packages for this event.';
+    return;
+  }
+
+  availablePackages.forEach(pkg=>{
+    const card=document.createElement('div');
+    card.className='package-card';
+
+    const header=document.createElement('div');
+    header.className='package-header';
+
+    const name=document.createElement('div');
+    name.className='package-name';
+    name.textContent=pkg.package_name;
+
+    const price=document.createElement('div');
+    price.className='package-price';
+    price.textContent=formatMoney(pkg.price_cents);
+
+    header.append(name,price);
+
+    const details=document.createElement('p');
+    details.className='muted';
+    details.textContent=
+      pkg.icons_per_card+' icons per package · '+
+      (pkg.category==='alcoholic'?'Alcoholic':'Non-alcoholic');
+
+    const quantityRow=document.createElement('div');
+    quantityRow.className='quantity-row';
+
+    const quantityLabel=document.createElement('label');
+    quantityLabel.textContent='Quantity';
+    quantityLabel.style.margin='0';
+
+    const quantity=document.createElement('input');
+    quantity.type='number';
+    quantity.min='0';
+    quantity.max='99';
+    quantity.step='1';
+    quantity.value='0';
+    quantity.dataset.packageId=pkg.package_id;
+    quantity.setAttribute('aria-label','Quantity for '+pkg.package_name);
+
+    quantity.addEventListener('input',updatePurchaseSummary);
+
+    quantityRow.append(quantityLabel,quantity);
+
+    card.append(header,details,quantityRow);
+    packageList.append(card);
+  });
+}
+
+function formatMoney(cents){
+  return '$'+(Number(cents||0)/100).toFixed(2);
+}
+
+function getSelectedItems(){
+  const inputs=document.querySelectorAll(
+    '#packageList input[data-package-id]'
+  );
+
+  const items=[];
+
+  inputs.forEach(input=>{
+    const quantity=Number(input.value);
+
+    if(!Number.isInteger(quantity)||quantity<0){
+      return;
+    }
+
+    if(quantity>0){
+      items.push({
+        package_id:input.dataset.packageId,
+        quantity
+      });
+    }
+  });
+
+  return items;
+}
+
+function updatePurchaseSummary(){
+  if(!selectedStudent)return;
+
+  const items=getSelectedItems();
+
+  const summary=document.getElementById('purchaseSummary');
+  const summaryLines=document.getElementById('summaryLines');
+
+  if(items.length===0){
+    summary.classList.add('hidden');
+    return;
+  }
+
+  let totalCents=0;
+  let totalIcons=0;
+  let includesAlcoholic=false;
+
+  summaryLines.replaceChildren();
+
+  items.forEach(item=>{
+    const pkg=availablePackages.find(
+      p=>p.package_id===item.package_id
+    );
+
+    if(!pkg)return;
+
+    const lineTotal=Number(pkg.price_cents)*item.quantity;
+    const icons=Number(pkg.icons_per_card)*item.quantity;
+
+    totalCents+=lineTotal;
+    totalIcons+=icons;
+
+    if(pkg.category==='alcoholic'){
+      includesAlcoholic=true;
+    }
+
+    const line=document.createElement('div');
+    line.className='total-line';
+
+    const description=document.createElement('span');
+    description.textContent=
+      item.quantity+' × '+pkg.package_name+' ('+icons+' icons)';
+
+    const price=document.createElement('strong');
+    price.textContent=formatMoney(lineTotal);
+
+    line.append(description,price);
+    summaryLines.append(line);
+  });
+
+  document.getElementById('totalIcons').textContent=totalIcons;
+  document.getElementById('totalPrice').textContent=
+    formatMoney(totalCents);
+
+  const ageArea=document.getElementById('ageCheckArea');
+  ageArea.replaceChildren();
+
+  if(includesAlcoholic){
+    const box=document.createElement('div');
+    box.className='age-check';
+
+    const label=document.createElement('label');
+
+    const checkbox=document.createElement('input');
+    checkbox.type='checkbox';
+    checkbox.id='ageCheckConfirmed';
+
+    const text=document.createElement('span');
+
+    if(selectedStudent.age_status==='underage'){
+      text.textContent=
+        'This student is marked as underage. Alcoholic packages cannot be purchased.';
+      checkbox.disabled=true;
+
+      const warning=document.createElement('div');
+      warning.className='warning';
+      warning.textContent=
+        'Alcoholic purchase blocked. Remove all alcoholic packages to continue.';
+
+      box.append(label);
+      label.append(checkbox,text);
+      box.append(warning);
+
+    }else{
+      text.textContent=
+        'I confirm that I have physically checked the student’s ID and verified that they are eligible to purchase alcoholic packages.';
+
+      label.append(checkbox,text);
+      box.append(label);
+    }
+
+    ageArea.append(box);
+  }
+
+  summary.classList.remove('hidden');
+
+  const button=document.getElementById('completePurchaseButton');
+
+  const underageAlcoholic=
+    includesAlcoholic&&selectedStudent.age_status==='underage';
+
+  button.disabled=underageAlcoholic||submittingPurchase;
+
+  button.textContent='Confirm cash received and complete purchase';
+
+  button.onclick=completeCashPurchase;
+}
+
+async function completeCashPurchase(){
+  if(submittingPurchase)return;
+
+  if(!selectedStudent){
+    showMessage('Please select a student first.',true);
+    return;
+  }
+
+  const items=getSelectedItems();
+
+  if(items.length===0){
+    showMessage('Please select at least one package.',true);
+    return;
+  }
+
+  const includesAlcoholic=items.some(item=>{
+    const pkg=availablePackages.find(
+      p=>p.package_id===item.package_id
+    );
+
+    return pkg&&pkg.category==='alcoholic';
+  });
+
+  if(includesAlcoholic){
+    if(selectedStudent.age_status==='underage'){
+      showMessage(
+        'This student is marked as underage. Alcoholic packages cannot be sold.',
+        true
+      );
+      return;
+    }
+
+    if(!document.getElementById('ageCheckConfirmed')?.checked){
+      showMessage(
+        'Please complete the age check before selling alcoholic packages.',
+        true
+      );
+      return;
+    }
+  }
+
+  if(document.getElementById('paymentMethod').value!=='cash'){
+    showMessage('Square payment is not yet connected.',true);
+    return;
+  }
+
+  const button=document.getElementById('completePurchaseButton');
+
+  submittingPurchase=true;
+  button.disabled=true;
+  button.textContent='Processing purchase...';
+
+  try{
+    // Create the purchase only once.
+    // Keep its ID if confirmation needs to be retried.
+    if(!pendingCashPurchaseId){
+      const idempotencyKey=crypto.randomUUID();
+
+      const {data,error}=await supabaseClient.rpc(
+        'staff_create_card_purchase',
+        {
+          p_session_id:getSessionId(),
+          p_student_id:selectedStudent.id,
+          p_items:items,
+          p_payment_method:'cash',
+          p_age_check_confirmed:includesAlcoholic,
+          p_idempotency_key:idempotencyKey
+        }
+      );
+
+      if(error)throw error;
+
+      pendingCashPurchaseId=data;
+    }
+
+    await confirmCashPurchase();
+
+  }catch(error){
+    console.error('Card purchase error:',error);
+
+    showMessage(
+      error.message||'Unable to create the purchase.',
+      true
+    );
+
+    button.disabled=false;
+    button.textContent='Try purchase again';
+
+  }finally{
+    submittingPurchase=false;
+  }
+}
+
+async function confirmCashPurchase(){
+  const button=document.getElementById('completePurchaseButton');
+
+  button.disabled=true;
+  button.textContent='Confirming cash payment...';
+
+  const {error}=await supabaseClient.rpc(
+    'staff_confirm_cash_card_purchase',
+    {
+      p_session_id:getSessionId(),
+      p_purchase_id:pendingCashPurchaseId
+    }
+  );
+
+  if(error){
+    document.getElementById('pendingPurchaseArea')
+      .classList.remove('hidden');
+
+    document.getElementById('purchaseSummary')
+      .classList.add('hidden');
+
+    showMessage(
+      'The purchase was created but payment confirmation failed. '+
+      'Do not create another purchase. Use the retry confirmation button.',
+      true
+    );
+
+    document.getElementById('retryConfirmationButton')
+      .onclick=retryCashConfirmation;
+
+    return;
+  }
+
+  showMessage(
+    'Purchase completed successfully! The student’s balances have been updated.'
+  );
+
+  pendingCashPurchaseId=null;
+
+  document.getElementById('pendingPurchaseArea')
+    .classList.add('hidden');
+
+  document.getElementById('purchaseSummary')
+    .classList.add('hidden');
+
+  document.getElementById('selectedStudentArea')
+    .classList.add('hidden');
+
+  document.getElementById('studentSearch').value='';
+
+  selectedStudent=null;
+
+  await refreshSelectedStudent();
+}
+
+async function retryCashConfirmation(){
+  if(!pendingCashPurchaseId)return;
+  if(submittingPurchase)return;
+
+  submittingPurchase=true;
+
+  const button=document.getElementById('retryConfirmationButton');
+  button.disabled=true;
+  button.textContent='Retrying confirmation...';
+
+  try{
+    await confirmCashPurchase();
+  }catch(error){
+    showMessage(error.message||'Confirmation failed.',true);
+  }finally{
+    submittingPurchase=false;
+    button.disabled=false;
+    button.textContent='Retry cash confirmation';
+  }
+}
+
+async function refreshSelectedStudent(){
+  // Search results are refreshed by the next student search.
+  // The selected student panel is cleared after a completed purchase.
+}
+
 function startMonitoring(){
   if(sessionCheckInterval){
     clearInterval(sessionCheckInterval);
@@ -254,7 +1085,9 @@ function startMonitoring(){
 
 supabaseClient.auth.onAuthStateChange(event=>{
   if(event==='SIGNED_OUT'){
-    showAccessDenied('You have been signed out. Your work area is no longer available.');
+    showAccessDenied(
+      'You have been signed out. Your work area is no longer available.'
+    );
   }
 });
 
