@@ -683,75 +683,7 @@ async function validateSession() {
 }
 
 
-    const {
-      data: authData,
-      error: authError
-    } = await supabaseClient.auth.getUser();
 
-    if (authError || !authData.user) {
-      showAccessDenied("Your login has expired. Please log in again.");
-      return false;
-    }
-
-    const {
-      data,
-      error
-    } = await supabaseClient.rpc("staff_validate_shift_session", {
-      p_session_id: sessionId
-    });
-
-    if (error) {
-      console.error("Session validation error:", error);
-      showAccessDenied("Your shift session could not be verified. Please return to the staff page.");
-      return false;
-    }
-
-    const result = Array.isArray(data) ? data[0] : data;
-
-    if (!result || result.valid !== true) {
-      sessionStorage.removeItem(SESSION_STORAGE_KEY);
-      showAccessDenied("Your shift has ended or your access has been revoked.");
-      return false;
-    }
-
-    staffRole = result.role;
-
-    if (!["card_seller", "bartender"].includes(staffRole)) {
-      showAccessDenied("Your account does not have permission to access this work area.");
-      return false;
-    }
-
-    document.getElementById("loadingPanel").classList.add("hidden");
-
-    document.getElementById("staffRole").textContent =
-      "Logged in as: " + roleLabel(staffRole);
-
-    document.getElementById("staffWelcome").textContent =
-      authData.user.email || "Staff Work Area";
-
-    if (staffRole === "card_seller") {
-      document.getElementById("cardSellerArea").classList.remove("hidden");
-      document.getElementById("endShiftPanel").classList.remove("hidden");
-      await loadCardPackages();
-    }
-
-    if (staffRole === "bartender") {
-      document.getElementById("bartenderArea").classList.remove("hidden");
-      document.getElementById("endShiftPanel").classList.remove("hidden");
-      await loadDrinks();
-    }
-
-    return true;
-
-  } catch (error) {
-    console.error(error);
-    showAccessDenied("An unexpected error occurred while checking your shift.");
-    return false;
-
-  } finally {
-    checkingSession = false;
-  }
-}
 
 
 /* =========================================================
