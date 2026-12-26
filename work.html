@@ -1,399 +1,1537 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IHSC Bar | Staff Work Area</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IHSC Bar - Staff Work Area</title>
 
-<style>
-*{box-sizing:border-box}
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
-body{
-  margin:0;
-  min-height:100vh;
-  background:#f3f4f6;
-  color:#1f2937;
-  font-family:Arial,sans-serif;
-}
+  <style>
+    :root {
+      --navy: #17365d;
+      --yellow: #ffd43b;
+      --yellow-dark: #e6b800;
+      --background: #f3f5f8;
+      --white: #ffffff;
+      --green: #198754;
+      --red: #dc3545;
+      --grey: #687386;
+    }
 
-.container{
-  width:100%;
-  max-width:900px;
-  margin:auto;
-  padding:24px 16px 48px;
-}
+    * {
+      box-sizing: border-box;
+    }
 
-.panel{
-  background:white;
-  border-radius:12px;
-  padding:24px;
-  margin-bottom:20px;
-  box-shadow:0 2px 8px rgba(0,0,0,.06);
-}
+    body {
+      margin: 0;
+      background: var(--background);
+      color: #263238;
+      font-family: Arial, sans-serif;
+    }
 
-h1{font-size:26px;margin-top:0}
-h2{font-size:21px}
-h3{font-size:18px}
+    header {
+      background: var(--navy);
+      color: white;
+      padding: 22px 16px;
+      text-align: center;
+    }
 
-.muted{color:#6b7280;font-size:14px}
+    header h1 {
+      margin: 0 0 7px;
+      font-size: 25px;
+    }
 
-.role{
-  font-size:28px;
-  font-weight:bold;
-  color:#17623a;
-  margin:12px 0;
-}
+    header p {
+      margin: 4px 0;
+      font-size: 14px;
+    }
 
-.notice{
-  background:#f0fdf4;
-  border-left:4px solid #16a34a;
-  padding:14px;
-  border-radius:5px;
-  margin:18px 0;
-}
+    main {
+      width: 100%;
+      max-width: 850px;
+      margin: 22px auto;
+      padding: 0 14px 40px;
+    }
 
-.message{
-  padding:14px;
-  border-radius:7px;
-  background:#eff6ff;
-  color:#1e40af;
-  white-space:pre-wrap;
-  margin-top:16px;
-}
+    .panel {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 9px rgba(0,0,0,.07);
+    }
 
-.error{background:#fef2f2;color:#991b1b}
-.success{background:#f0fdf4;color:#166534}
+    h2 {
+      color: var(--navy);
+      margin-top: 0;
+      font-size: 21px;
+    }
 
-.work-area{
-  border:1px solid #e5e7eb;
-  border-radius:9px;
-  padding:20px;
-  margin-top:20px;
-}
+    h3 {
+      color: var(--navy);
+      margin-top: 20px;
+    }
 
-.hidden{display:none!important}
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 13px 0 6px;
+    }
 
-label{
-  display:block;
-  font-weight:bold;
-  margin:14px 0 7px;
-}
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd2dc;
+      border-radius: 7px;
+      font-size: 16px;
+      background: white;
+    }
 
-input,select{
-  width:100%;
-  padding:12px;
-  border:1px solid #d1d5db;
-  border-radius:7px;
-  font-size:16px;
-  background:white;
-}
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 13px 17px;
+      background: var(--yellow);
+      color: #263238;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 7px 5px 7px 0;
+    }
 
-button{
-  border:0;
-  border-radius:7px;
-  padding:12px 18px;
-  font-size:15px;
-  font-weight:bold;
-  cursor:pointer;
-  background:#17623a;
-  color:white;
-}
+    button:hover {
+      background: var(--yellow-dark);
+    }
 
-button:disabled{
-  opacity:.5;
-  cursor:not-allowed;
-}
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
 
-.primary-button{
-  width:100%;
-  margin-top:16px;
-}
+    .secondary-button {
+      background: #e8edf3;
+    }
 
-.secondary-button{
-  background:#e5e7eb;
-  color:#1f2937;
-}
+    .secondary-button:hover {
+      background: #d5dce5;
+    }
 
-.student-result{
-  border:1px solid #e5e7eb;
-  border-radius:8px;
-  padding:14px;
-  margin-top:10px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-}
+    .danger-button {
+      background: #f8d7da;
+      color: #842029;
+    }
 
-.student-result button{
-  flex-shrink:0;
-}
+    .student-card,
+    .item-card {
+      border: 1px solid #dce2e9;
+      border-radius: 9px;
+      padding: 14px;
+      margin: 10px 0;
+      background: white;
+    }
 
-.student-details{
-  flex:1;
-  min-width:0;
-}
+    .student-card strong {
+      color: var(--navy);
+      font-size: 17px;
+    }
 
-.student-name{
-  font-weight:bold;
-  margin-bottom:5px;
-}
+    .muted {
+      color: var(--grey);
+      font-size: 13px;
+    }
 
-.balance-box{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
-  margin:16px 0;
-}
+    .balance {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
 
-.balance{
-  padding:16px;
-  border-radius:8px;
-  background:#f3f4f6;
-  text-align:center;
-}
+    .balance-box {
+      flex: 1;
+      min-width: 130px;
+      background: #edf2f8;
+      border-radius: 8px;
+      padding: 13px;
+      text-align: center;
+    }
 
-.balance strong{
-  display:block;
-  font-size:26px;
-  margin-top:6px;
-}
+    .balance-box strong {
+      display: block;
+      font-size: 25px;
+      color: var(--navy);
+      margin-top: 5px;
+    }
 
-.package-card{
-  border:1px solid #e5e7eb;
-  border-radius:8px;
-  padding:16px;
-  margin:12px 0;
-}
+    .message {
+      display: none;
+      padding: 13px;
+      margin: 12px 0;
+      border-radius: 8px;
+      font-weight: bold;
+    }
 
-.package-header{
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  align-items:center;
-}
+    .message.success {
+      display: block;
+      background: #d1e7dd;
+      color: #0f5132;
+    }
 
-.package-name{
-  font-weight:bold;
-  font-size:16px;
-}
+    .message.error {
+      display: block;
+      background: #f8d7da;
+      color: #842029;
+    }
 
-.package-price{
-  font-weight:bold;
-  white-space:nowrap;
-}
+    .message.info {
+      display: block;
+      background: #cfe2ff;
+      color: #084298;
+    }
 
-.quantity-row{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  margin-top:12px;
-}
+    .hidden {
+      display: none !important;
+    }
 
-.quantity-row input{
-  width:90px;
-}
+    .warning {
+      background: #fff3cd;
+      color: #664d03;
+      padding: 12px;
+      border-radius: 8px;
+      margin: 12px 0;
+    }
 
-.total-box{
-  background:#f9fafb;
-  border:1px solid #e5e7eb;
-  border-radius:8px;
-  padding:18px;
-  margin-top:20px;
-}
+    .success-text {
+      color: var(--green);
+      font-weight: bold;
+    }
 
-.total-line{
-  display:flex;
-  justify-content:space-between;
-  margin:8px 0;
-}
+    .danger-text {
+      color: var(--red);
+      font-weight: bold;
+    }
 
-.total-amount{
-  font-size:25px;
-  font-weight:bold;
-}
+    #reader {
+      width: 100%;
+      max-width: 420px;
+      margin: 15px auto;
+    }
 
-.age-check{
-  background:#fff7ed;
-  border:1px solid #fed7aa;
-  border-radius:8px;
-  padding:15px;
-  margin-top:16px;
-}
+    .package-grid,
+    .drink-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
 
-.age-check label{
-  display:flex;
-  align-items:flex-start;
-  gap:10px;
-  font-weight:normal;
-  margin:0;
-}
+    .package-card,
+    .drink-card {
+      border: 1px solid #dce2e9;
+      border-radius: 10px;
+      padding: 15px;
+      background: white;
+    }
 
-.age-check input{
-  width:auto;
-  margin-top:3px;
-}
+    .package-card h3,
+    .drink-card h3 {
+      margin: 0 0 8px;
+    }
 
-.warning{
-  background:#fef2f2;
-  color:#991b1b;
-  padding:12px;
-  border-radius:7px;
-  margin-top:12px;
-}
+    .package-card button,
+    .drink-card button {
+      width: 100%;
+      margin: 12px 0 0;
+    }
 
-.payment-note{
-  background:#f3f4f6;
-  border-radius:7px;
-  padding:12px;
-  margin-top:12px;
-  font-size:14px;
-  color:#4b5563;
-}
+    .quantity-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
 
-.scanner-box{
-  border:1px solid #d1d5db;
-  border-radius:8px;
-  padding:14px;
-  margin:14px 0;
-  background:#f9fafb;
-}
+    .quantity-row input {
+      max-width: 80px;
+    }
 
-#qrReader{width:100%;max-width:520px;margin:12px auto;}
-#qrReader video{border-radius:8px;}
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
 
-.drink-card{
-  border:1px solid #e5e7eb;
-  border-radius:8px;
-  padding:15px;
-  margin:12px 0;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:14px;
-}
+    @media(max-width: 500px) {
+      .panel {
+        padding: 15px;
+      }
 
-.drink-card button{flex-shrink:0;}
-.drink-name{font-weight:bold;margin-bottom:5px;}
-.drink-card .muted{margin:0;}
+      header h1 {
+        font-size: 22px;
+      }
 
-@media(max-width:600px){
-  .drink-card{align-items:stretch;flex-direction:column;}
-  .drink-card button{width:100%;}
-}
-
-.section-divider{
-  border:0;
-  border-top:1px solid #e5e7eb;
-  margin:24px 0;
-}
-
-@media(max-width:600px){
-  .panel{padding:18px}
-  .balance-box{grid-template-columns:1fr 1fr}
-  .student-result{align-items:flex-start;flex-direction:column}
-  .student-result button{width:100%}
-  .package-header{align-items:flex-start;flex-direction:column}
-}
-</style>
+      button {
+        padding: 13px;
+      }
+    }
+  </style>
 </head>
 
 <body>
-<main class="container">
 
-  <div class="panel">
-    <h1>IHSC Bar</h1>
-    <p class="muted" id="staffWelcome">Verifying your shift access...</p>
-    <div class="role" id="staffRole"></div>
+<header>
+  <h1>IHSC Bar</h1>
+  <p>Digital Drink Card System</p>
+  <p id="staffWelcome">Staff Work Area</p>
+  <p id="staffRole"></p>
+</header>
 
-    <div class="notice">
-      Your secure work session is active.
-      Access will end automatically when your rostered shift finishes
-      or an administrator revokes your access.
+<main>
+
+  <div id="statusMessage" class="message"></div>
+
+  <section id="loadingPanel" class="panel">
+    <h2>Checking Shift Access</h2>
+    <p>Please wait while your staff session is verified.</p>
+  </section>
+
+  <section id="accessDenied" class="panel hidden">
+    <h2>Shift Access Unavailable</h2>
+    <p id="accessDeniedMessage">
+      Your shift session could not be verified.
+    </p>
+    <button onclick="returnToStaffPage()">Return to Staff Page</button>
+  </section>
+
+  <!-- CARD SELLER WORK AREA -->
+
+  <section id="cardSellerArea" class="hidden">
+
+    <div class="panel">
+      <h2>Card Seller Work Area</h2>
+      <p>Search for a student, select a drink-card package and process their payment.</p>
+
+      <div class="top-actions">
+        <button onclick="showScanner()">Scan Student QR Code</button>
+        <button class="secondary-button" onclick="stopScanner()">Close Scanner</button>
+      </div>
+
+      <div id="reader" class="hidden"></div>
+
+      <label for="studentSearch">Search Student</label>
+      <input
+        id="studentSearch"
+        type="text"
+        placeholder="Student name, student number or QR code"
+        autocomplete="off"
+      >
+
+      <button onclick="searchStudents()">Search Students</button>
+
+      <div id="studentResults"></div>
     </div>
-  </div>
 
-  <div class="panel">
-    <h2 id="workTitle">Loading work area...</h2>
+    <div id="sellerStudentPanel" class="panel hidden">
+      <h2>Selected Student</h2>
 
-    <div id="workArea" class="work-area">
-      Please wait while your access is verified.
+      <div id="sellerStudentDetails"></div>
+
+      <div class="balance">
+        <div class="balance-box">
+          Alcoholic Icons
+          <strong id="sellerAlcoholicBalance">0</strong>
+        </div>
+
+        <div class="balance-box">
+          Non-Alcoholic Icons
+          <strong id="sellerNonAlcoholicBalance">0</strong>
+        </div>
+      </div>
+
+      <h3>Available Card Packages</h3>
+      <div id="packageList" class="package-grid">
+        <p>Loading packages...</p>
+      </div>
+
+      <div id="purchasePanel" class="hidden">
+        <h3>Confirm Purchase</h3>
+
+        <div id="purchaseSummary"></div>
+
+        <div id="ageConfirmationArea" class="hidden">
+          <div class="warning">
+            This student is purchasing an alcoholic package.
+            Please confirm that their age has been checked.
+          </div>
+
+          <label>
+            <input
+              type="checkbox"
+              id="ageCheckConfirmed"
+              style="width:auto"
+            >
+            I confirm that I have checked the student's age.
+          </label>
+        </div>
+
+        <label for="paymentMethod">Payment Method</label>
+        <select id="paymentMethod">
+          <option value="cash">Cash</option>
+          <option value="square" disabled>Square (not yet enabled)</option>
+        </select>
+
+        <button id="confirmPurchaseButton" onclick="confirmPurchase()">
+          Confirm Cash Payment
+        </button>
+
+        <button class="secondary-button" onclick="cancelPurchase()">
+          Cancel
+        </button>
+      </div>
     </div>
 
-    <div id="statusMessage" class="message hidden"></div>
-  </div>
+  </section>
+
+  <!-- BARTENDER WORK AREA -->
+
+  <section id="bartenderArea" class="hidden">
+
+    <div class="panel">
+      <h2>Bartender Work Area</h2>
+      <p>Scan or search for a student, select their drink and redeem their icons.</p>
+
+      <div class="top-actions">
+        <button onclick="showScanner()">Scan Student QR Code</button>
+        <button class="secondary-button" onclick="stopScanner()">Close Scanner</button>
+      </div>
+
+      <div id="bartenderReader" class="hidden"></div>
+
+      <label for="bartenderSearch">Search Student</label>
+      <input
+        id="bartenderSearch"
+        type="text"
+        placeholder="Student name, student number or QR code"
+        autocomplete="off"
+      >
+
+      <button onclick="searchBartenderStudents()">Search Students</button>
+
+      <div id="bartenderStudentResults"></div>
+    </div>
+
+    <div id="bartenderStudentPanel" class="panel hidden">
+      <h2>Selected Student</h2>
+
+      <div id="bartenderStudentDetails"></div>
+
+      <div class="balance">
+        <div class="balance-box">
+          Alcoholic Icons
+          <strong id="bartenderAlcoholicBalance">0</strong>
+        </div>
+
+        <div class="balance-box">
+          Non-Alcoholic Icons
+          <strong id="bartenderNonAlcoholicBalance">0</strong>
+        </div>
+      </div>
+
+      <h3>Available Drinks</h3>
+      <div id="drinkList" class="drink-grid">
+        <p>Loading drinks...</p>
+      </div>
+    </div>
+
+  </section>
+
+  <section id="endShiftPanel" class="panel hidden">
+    <h2>Shift Information</h2>
+    <p>Your work area will remain available while your shift session is valid.</p>
+    <button class="danger-button" onclick="returnToStaffPage()">
+      Leave Work Area
+    </button>
+  </section>
 
 </main>
 
 <script>
-const SUPABASE_URL='https://smypbibuekrnslzcxooj.supabase.co';
-const SUPABASE_KEY='sb_publishable_Njh8VlRXH38t6RFXrrmtQQ_hZ3GgiUs';
+/* =========================================================
+   SUPABASE SETTINGS
+   ========================================================= */
 
-const supabaseClient=window.supabase.createClient(
+const SUPABASE_URL = "https://smypbibuekrnslzcxooj.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "sb_publishable_Njh8VlRXH38t6RFXrrmtQQ_hZ3GgiUs";
+
+const SESSION_STORAGE_KEY = "ihsc_active_shift_session";
+
+const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_ANON_KEY
 );
 
-const SESSION_STORAGE_KEY='ihsc_active_shift_session';
 
-let activeSession=null;
-let sessionCheckInterval=null;
-let checkingSession=false;
+/* =========================================================
+   APPLICATION STATE
+   ========================================================= */
 
-let selectedStudent=null;
-let availablePackages=[];
-let availableDrinks=[];
-let pendingCashPurchaseId=null;
-let submittingPurchase=false;
-let html5QrCode=null;
-let renderedRole=null;
+let sessionId = null;
+let staffRole = null;
+let selectedSellerStudent = null;
+let selectedBartenderStudent = null;
+let selectedPackage = null;
+let html5QrCode = null;
+let scannerRunning = false;
+let checkingSession = false;
+let currentPackages = [];
+let currentDrinks = [];
+let sessionValidationTimer = null;
 
-function showMessage(message,isError=false){
-  const el=document.getElementById('statusMessage');
 
-  el.textContent=message;
-  el.classList.remove('hidden','error','success');
+/* =========================================================
+   GENERAL HELPERS
+   ========================================================= */
 
-  if(isError){
-    el.classList.add('error');
-  }else{
-    el.classList.add('success');
+function showMessage(message, type = "info") {
+  const element = document.getElementById("statusMessage");
+
+  element.textContent = message;
+  element.className = "message " + type;
+  element.style.display = "block";
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function hideMessage() {
+  const element = document.getElementById("statusMessage");
+
+  element.textContent = "";
+  element.className = "message";
+  element.style.display = "none";
+}
+
+function showAccessDenied(message) {
+  document.getElementById("loadingPanel").classList.add("hidden");
+  document.getElementById("cardSellerArea").classList.add("hidden");
+  document.getElementById("bartenderArea").classList.add("hidden");
+  document.getElementById("endShiftPanel").classList.add("hidden");
+
+  document.getElementById("accessDenied").classList.remove("hidden");
+
+  document.getElementById("accessDeniedMessage").textContent = message;
+}
+
+function roleLabel(role) {
+  if (role === "card_seller") return "Card Seller";
+  if (role === "bartender") return "Bartender";
+  return role || "Staff";
+}
+
+function formatMoney(cents) {
+  return "$" + (Number(cents || 0) / 100).toFixed(2);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
+}
+
+function getStudentId(student) {
+  return student.id || student.student_id;
+}
+
+function getPackageId(pkg) {
+  return pkg.package_id || pkg.id;
+}
+
+function getDrinkId(drink) {
+  return drink.drink_id || drink.id;
+}
+
+
+/* =========================================================
+   INITIALISE WORK AREA
+   ========================================================= */
+
+async function initialiseWorkArea() {
+  await validateSession();
+}
+
+async function validateSession() {
+  if (checkingSession) return false;
+
+  checkingSession = true;
+
+  try {
+    sessionId = sessionStorage.getItem(SESSION_STORAGE_KEY);
+
+    if (!sessionId) {
+      showAccessDenied("No active shift session was found. Please start your shift again.");
+      return false;
+    }
+
+    const {
+      data: authData,
+      error: authError
+    } = await supabaseClient.auth.getUser();
+
+    if (authError || !authData.user) {
+      showAccessDenied("Your login has expired. Please log in again.");
+      return false;
+    }
+
+    const {
+      data,
+      error
+    } = await supabaseClient.rpc("staff_validate_shift_session", {
+      p_session_id: sessionId
+    });
+
+    if (error) {
+      console.error("Session validation error:", error);
+      showAccessDenied("Your shift session could not be verified. Please return to the staff page.");
+      return false;
+    }
+
+    const result = Array.isArray(data) ? data[0] : data;
+
+    if (!result || result.valid !== true) {
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      showAccessDenied("Your shift has ended or your access has been revoked.");
+      return false;
+    }
+
+    staffRole = result.role;
+
+    if (!["card_seller", "bartender"].includes(staffRole)) {
+      showAccessDenied("Your account does not have permission to access this work area.");
+      return false;
+    }
+
+    document.getElementById("loadingPanel").classList.add("hidden");
+
+    document.getElementById("staffRole").textContent =
+      "Logged in as: " + roleLabel(staffRole);
+
+    document.getElementById("staffWelcome").textContent =
+      authData.user.email || "Staff Work Area";
+
+    if (staffRole === "card_seller") {
+      document.getElementById("cardSellerArea").classList.remove("hidden");
+      document.getElementById("endShiftPanel").classList.remove("hidden");
+      await loadCardPackages();
+    }
+
+    if (staffRole === "bartender") {
+      document.getElementById("bartenderArea").classList.remove("hidden");
+      document.getElementById("endShiftPanel").classList.remove("hidden");
+      await loadDrinks();
+    }
+
+    return true;
+
+  } catch (error) {
+    console.error(error);
+    showAccessDenied("An unexpected error occurred while checking your shift.");
+    return false;
+
+  } finally {
+    checkingSession = false;
   }
 }
 
-function hideMessage(){
-  document.getElementById('statusMessage').classList.add('hidden');
-}
 
-function roleLabel(role){
-  if(role==='card_seller')return 'Card Seller';
-  if(role==='bartender')return 'Bartender';
-  return 'Staff';
-}
+/* =========================================================
+   AUTOMATIC SESSION VALIDATION
+   ========================================================= */
 
-function showAccessDenied(message){
-  if(sessionCheckInterval){
-    clearInterval(sessionCheckInterval);
-    sessionCheckInterval=null;
+function startSessionValidation() {
+  if (sessionValidationTimer) {
+    clearInterval(sessionValidationTimer);
   }
 
-  activeSession=null;
-  sessionStorage.removeItem(SESSION_STORAGE_KEY);
+  sessionValidationTimer = setInterval(async () => {
+    if (!sessionId) return;
 
-  document.getElementById('staffWelcome').textContent='Access unavailable';
-  document.getElementById('staffRole').textContent='';
-  document.getElementById('workTitle').textContent='Shift access unavailable';
-  document.getElementById('workArea').textContent=message;
+    const {
+      data,
+      error
+    } = await supabaseClient.rpc("staff_validate_shift_session", {
+      p_session_id: sessionId
+    });
 
-  showMessage(message,true);
+    const result = Array.isArray(data) ? data[0] : data;
+
+    if (error || !result || result.valid !== true) {
+      clearInterval(sessionValidationTimer);
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      sessionId = null;
+
+      await stopScanner();
+
+      showAccessDenied(
+        "Your shift session has ended or has been revoked. Please return to the staff page."
+      );
+    }
+  }, 30000);
 }
 
-async function validateSession(){
-  if(checkingSession)return false;
 
-  checkingSession=true;
+/* =========================================================
+   RETURN TO STAFF PAGE
+   ========================================================= */
 
-  try{
-    const {data:authData,error:authError}=
+async function returnToStaffPage() {
+  await stopScanner();
+
+  if (sessionValidationTimer) {
+    clearInterval(sessionValidationTimer);
+  }
+
+  window.location.replace("index.html");
+}
+
+
+/* =========================================================
+   QR CODE SCANNER
+   ========================================================= */
+
+async function showScanner() {
+  hideMessage();
+
+  const readerId =
+    staffRole === "card_seller" ? "reader" : "bartenderReader";
+
+  const readerElement = document.getElementById(readerId);
+
+  readerElement.classList.remove("hidden");
+
+  try {
+    if (!html5QrCode) {
+      html5QrCode = new Html5Qrcode(readerId);
+    }
+
+    if (scannerRunning) {
+      await stopScanner();
+    }
+
+    html5QrCode = new Html5Qrcode(readerId);
+
+    await html5QrCode.start(
+      { facingMode: "environment" },
+      {
+        fps: 10,
+        qrbox: { width: 250, height: 250 }
+      },
+      async decodedText => {
+        await stopScanner();
+
+        if (staffRole === "card_seller") {
+          document.getElementById("studentSearch").value = decodedText;
+          await searchStudents(decodedText);
+        }
+
+        if (staffRole === "bartender") {
+          document.getElementById("bartenderSearch").value = decodedText;
+          await searchBartenderStudents(decodedText);
+        }
+      },
+      () => {}
+    );
+
+    scannerRunning = true;
+
+  } catch (error) {
+    console.error("Scanner error:", error);
+    showMessage(
+      "Unable to start the camera. Please allow camera access or use student search instead.",
+      "error"
+    );
+  }
+}
+
+async function stopScanner() {
+  if (html5QrCode && scannerRunning) {
+    try {
+      await html5QrCode.stop();
+      await html5QrCode.clear();
+    } catch (error) {
+      console.warn("Scanner stop:", error);
+    }
+  }
+
+  scannerRunning = false;
+  html5QrCode = null;
+
+  document.getElementById("reader").classList.add("hidden");
+  document.getElementById("bartenderReader").classList.add("hidden");
+}
+
+
+/* =========================================================
+   STUDENT SEARCH - CARD SELLER
+   ========================================================= */
+
+async function searchStudents(searchValue) {
+  hideMessage();
+
+  const search =
+    searchValue !== undefined
+      ? searchValue
+      : document.getElementById("studentSearch").value.trim();
+
+  if (!search) {
+    showMessage("Please enter a student name, number or QR code.", "error");
+    return;
+  }
+
+  const resultsElement = document.getElementById("studentResults");
+
+  resultsElement.innerHTML = "<p>Searching students...</p>";
+
+  const {
+    data,
+    error
+  } = await supabaseClient.rpc("staff_search_students", {
+    p_session_id: sessionId,
+    p_search: search
+  });
+
+  if (error) {
+    console.error(error);
+    resultsElement.innerHTML = "";
+    showMessage("Unable to search students: " + error.message, "error");
+    return;
+  }
+
+  displayStudentResults(data || []);
+}
+
+function displayStudentResults(students) {
+  const resultsElement = document.getElementById("studentResults");
+
+  if (!students.length) {
+    resultsElement.innerHTML = "<p>No students found.</p>";
+    return;
+  }
+
+  resultsElement.innerHTML = students.map(student => {
+    const id = getStudentId(student);
+
+    return `
+      <div class="student-card">
+        <strong>${escapeHTML(student.full_name)}</strong>
+        <p class="muted">
+          Student number: ${escapeHTML(student.student_number)}
+        </p>
+        <p class="muted">
+          Age status: ${escapeHTML(student.age_status)}
+        </p>
+        <button onclick="selectSellerStudent('${escapeHTML(id)}')">
+          Select Student
+        </button>
+      </div>
+    `;
+  }).join("");
+
+  window.currentSearchStudents = students;
+}
+
+async function selectSellerStudent(studentId) {
+  const student = (window.currentSearchStudents || []).find(
+    item => getStudentId(item) === studentId
+  );
+
+  if (!student) {
+    showMessage("Student could not be selected. Please search again.", "error");
+    return;
+  }
+
+  if (student.active === false) {
+    showMessage("This student is inactive and cannot purchase a card.", "error");
+    return;
+  }
+
+  selectedSellerStudent = student;
+  selectedPackage = null;
+
+  document.getElementById("sellerStudentPanel").classList.remove("hidden");
+  document.getElementById("purchasePanel").classList.add("hidden");
+
+  document.getElementById("sellerStudentDetails").innerHTML = `
+    <strong>${escapeHTML(student.full_name)}</strong>
+    <p>Student number: ${escapeHTML(student.student_number)}</p>
+    <p>Age status: ${escapeHTML(student.age_status)}</p>
+  `;
+
+  updateSellerBalances(student);
+
+  await loadCardPackages();
+
+  document.getElementById("sellerStudentPanel").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+
+/* =========================================================
+   CARD SELLER BALANCES
+   ========================================================= */
+
+function updateSellerBalances(student) {
+  document.getElementById("sellerAlcoholicBalance").textContent =
+    student.alcoholic_icons ?? 0;
+
+  document.getElementById("sellerNonAlcoholicBalance").textContent =
+    student.non_alcoholic_icons ?? 0;
+}
+
+
+/* =========================================================
+   LOAD CARD PACKAGES
+   ========================================================= */
+
+async function loadCardPackages() {
+  const packageElement = document.getElementById("packageList");
+
+  packageElement.innerHTML = "<p>Loading packages...</p>";
+
+  const {
+    data,
+    error
+  } = await supabaseClient.rpc("staff_list_card_packages", {
+    p_session_id: sessionId
+  });
+
+  if (error) {
+    console.error(error);
+    packageElement.innerHTML = "<p>Unable to load card packages.</p>";
+    showMessage("Could not load packages: " + error.message, "error");
+    return;
+  }
+
+  currentPackages = data || [];
+
+  displayPackages();
+}
+
+function displayPackages() {
+  const packageElement = document.getElementById("packageList");
+
+  if (!currentPackages.length) {
+    packageElement.innerHTML = "<p>No card packages are currently available.</p>";
+    return;
+  }
+
+  packageElement.innerHTML = currentPackages.map(pkg => {
+    const packageId = getPackageId(pkg);
+
+    const category = String(pkg.category || "").toLowerCase();
+
+    const isAlcoholic = category === "alcoholic";
+
+    return `
+      <div class="package-card">
+        <h3>${escapeHTML(pkg.package_name)}</h3>
+        <p>${escapeHTML(pkg.icons_per_card)} icons</p>
+        <p>${isAlcoholic ? "Alcoholic" : "Non-Alcoholic"}</p>
+        <p><strong>${formatMoney(pkg.price_cents)}</strong></p>
+        <button onclick="choosePackage('${escapeHTML(packageId)}')">
+          Select Package
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+
+/* =========================================================
+   SELECT CARD PACKAGE
+   ========================================================= */
+
+function choosePackage(packageId) {
+  if (!selectedSellerStudent) {
+    showMessage("Please select a student first.", "error");
+    return;
+  }
+
+  const pkg = currentPackages.find(
+    item => getPackageId(item) === packageId
+  );
+
+  if (!pkg) {
+    showMessage("Package could not be found.", "error");
+    return;
+  }
+
+  const isAlcoholic =
+    String(pkg.category || "").toLowerCase() === "alcoholic";
+
+  if (
+    isAlcoholic &&
+    selectedSellerStudent.age_status === "underage"
+  ) {
+    showMessage(
+      "This student is underage and cannot purchase an alcoholic drink card.",
+      "error"
+    );
+    return;
+  }
+
+  selectedPackage = pkg;
+
+  document.getElementById("purchasePanel").classList.remove("hidden");
+
+  document.getElementById("purchaseSummary").innerHTML = `
+    <div class="student-card">
+      <strong>${escapeHTML(pkg.package_name)}</strong>
+      <p>Student: ${escapeHTML(selectedSellerStudent.full_name)}</p>
+      <p>Icons: ${escapeHTML(pkg.icons_per_card)}</p>
+      <p>Price: <strong>${formatMoney(pkg.price_cents)}</strong></p>
+    </div>
+  `;
+
+  document.getElementById("ageConfirmationArea").classList.toggle(
+    "hidden",
+    !isAlcoholic
+  );
+
+  document.getElementById("ageCheckConfirmed").checked = false;
+
+  document.getElementById("purchasePanel").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+
+/* =========================================================
+   CANCEL CARD PURCHASE
+   ========================================================= */
+
+function cancelPurchase() {
+  selectedPackage = null;
+
+  document.getElementById("purchasePanel").classList.add("hidden");
+  document.getElementById("ageCheckConfirmed").checked = false;
+}
+
+
+/* =========================================================
+   CONFIRM CARD PURCHASE
+   ========================================================= */
+
+async function confirmPurchase() {
+  if (!selectedSellerStudent || !selectedPackage) {
+    showMessage("Please select a student and package.", "error");
+    return;
+  }
+
+  const isAlcoholic =
+    String(selectedPackage.category || "").toLowerCase() === "alcoholic";
+
+  if (
+    isAlcoholic &&
+    selectedSellerStudent.age_status === "underage"
+  ) {
+    showMessage(
+      "Alcoholic cards cannot be sold to underage students.",
+      "error"
+    );
+    return;
+  }
+
+  const ageConfirmed =
+    document.getElementById("ageCheckConfirmed").checked;
+
+  if (isAlcoholic && !ageConfirmed) {
+    showMessage("Please confirm that the student's age has been checked.", "error");
+    return;
+  }
+
+  const paymentMethod =
+    document.getElementById("paymentMethod").value;
+
+  if (paymentMethod !== "cash") {
+    showMessage("Only cash payments are currently enabled.", "error");
+    return;
+  }
+
+  const button = document.getElementById("confirmPurchaseButton");
+
+  button.disabled = true;
+  button.textContent = "Processing...";
+
+  try {
+    const purchaseItems = [{
+      package_id: getPackageId(selectedPackage),
+      quantity: 1
+    }];
+
+    const {
+      data: purchaseData,
+      error: purchaseError
+    } = await supabaseClient.rpc("staff_create_card_purchase", {
+      p_session_id: sessionId,
+      p_student_id: getStudentId(selectedSellerStudent),
+      p_items: purchaseItems,
+      p_payment_method: paymentMethod,
+      p_age_check_confirmed: ageConfirmed,
+      p_idempotency_key: crypto.randomUUID()
+    });
+
+    if (purchaseError) {
+      throw purchaseError;
+    }
+
+    const purchaseResult = Array.isArray(purchaseData)
+      ? purchaseData[0]
+      : purchaseData;
+
+    const purchaseId =
+      typeof purchaseResult === "string"
+        ? purchaseResult
+        : purchaseResult?.purchase_id ||
+          purchaseResult?.id;
+
+    if (!purchaseId) {
+      throw new Error(
+        "The purchase was created but no purchase ID was returned. Please check the transaction before trying again."
+      );
+    }
+
+    const {
+      data: confirmationData,
+      error: confirmationError
+    } = await supabaseClient.rpc("staff_confirm_cash_card_purchase", {
+      p_session_id: sessionId,
+      p_purchase_id: purchaseId
+    });
+
+    if (confirmationError) {
+      throw confirmationError;
+    }
+
+    showMessage(
+      "Cash payment confirmed. The student's drink-card icons have been updated.",
+      "success"
+    );
+
+    selectedPackage = null;
+
+    document.getElementById("purchasePanel").classList.add("hidden");
+    document.getElementById("ageCheckConfirmed").checked = false;
+
+    await refreshSellerStudent();
+
+  } catch (error) {
+    console.error("Card purchase error:", error);
+
+    showMessage(
+      "Unable to complete the purchase: " + error.message,
+      "error"
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Confirm Cash Payment";
+  }
+}
+
+
+/* =========================================================
+   REFRESH CARD SELLER STUDENT
+   ========================================================= */
+
+async function refreshSellerStudent() {
+  if (!selectedSellerStudent) return;
+
+  const search =
+    selectedSellerStudent.student_number;
+
+  const {
+    data,
+    error
+  } = await supabaseClient.rpc("staff_search_students", {
+    p_session_id: sessionId,
+    p_search: search
+  });
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  const refreshedStudent = (data || []).find(
+    student =>
+      getStudentId(student) === getStudentId(selectedSellerStudent)
+  );
+
+  if (refreshedStudent) {
+    selectedSellerStudent = refreshedStudent;
+
+    updateSellerBalances(refreshedStudent);
+
+    document.getElementById("sellerStudentDetails").innerHTML = `
+      <strong>${escapeHTML(refreshedStudent.full_name)}</strong>
+      <p>Student number: ${escapeHTML(refreshedStudent.student_number)}</p>
+      <p>Age status: ${escapeHTML(refreshedStudent.age_status)}</p>
+    `;
+  }
+}
+
+
+/* =========================================================
+   STUDENT SEARCH - BARTENDER
+   ========================================================= */
+
+async function searchBartenderStudents(searchValue) {
+  hideMessage();
+
+  const search =
+    searchValue !== undefined
+      ? searchValue
+      : document.getElementById("bartenderSearch").value.trim();
+
+  if (!search) {
+    showMessage("Please enter a student name, number or QR code.", "error");
+    return;
+  }
+
+  const resultsElement =
+    document.getElementById("bartenderStudentResults");
+
+  resultsElement.innerHTML = "<p>Searching students...</p>";
+
+  const {
+    data,
+    error
+  } = await supabaseClient.rpc("staff_search_students", {
+    p_session_id: sessionId,
+    p_search: search
+  });
+
+  if (error) {
+    console.error(error);
+    resultsElement.innerHTML = "";
+    showMessage("Unable to search students: " + error.message, "error");
+    return;
+  }
+
+  displayBartenderStudentResults(data || []);
+}
+
+function displayBartenderStudentResults(students) {
+  const resultsElement =
+    document.getElementById("bartenderStudentResults");
+
+  if (!students.length) {
+    resultsElement.innerHTML = "<p>No students found.</p>";
+    return;
+  }
+
+  resultsElement.innerHTML = students.map(student => {
+    const id = getStudentId(student);
+
+    return `
+      <div class="student-card">
+        <strong>${escapeHTML(student.full_name)}</strong>
+        <p class="muted">
+          Student number: ${escapeHTML(student.student_number)}
+        </p>
+        <p class="muted">
+          Age status: ${escapeHTML(student.age_status)}
+        </p>
+        <button onclick="selectBartenderStudent('${escapeHTML(id)}')">
+          Select Student
+        </button>
+      </div>
+    `;
+  }).join("");
+
+  window.currentBartenderSearchStudents = students;
+}
+
+
+/* =========================================================
+   SELECT BARTENDER STUDENT
+   ========================================================= */
+
+async function selectBartenderStudent(studentId) {
+  const student = (window.currentBartenderSearchStudents || []).find(
+    item => getStudentId(item) === studentId
+  );
+
+  if (!student) {
+    showMessage("Student could not be selected. Please search again.", "error");
+    return;
+  }
+
+  if (student.active === false) {
+    showMessage("This student is inactive and cannot redeem drinks.", "error");
+    return;
+  }
+
+  selectedBartenderStudent = student;
+
+  document.getElementById("bartenderStudentPanel").classList.remove("hidden");
+
+  document.getElementById("bartenderStudentDetails").innerHTML = `
+    <strong>${escapeHTML(student.full_name)}</strong>
+    <p>Student number: ${escapeHTML(student.student_number)}</p>
+    <p>Age status: ${escapeHTML(student.age_status)}</p>
+  `;
+
+  updateBartenderBalances(student);
+
+  await loadDrinks();
+
+  document.getElementById("bartenderStudentPanel").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+
+/* =========================================================
+   BARTENDER BALANCES
+   ========================================================= */
+
+function updateBartenderBalances(student) {
+  document.getElementById("bartenderAlcoholicBalance").textContent =
+    student.alcoholic_icons ?? 0;
+
+  document.getElementById("bartenderNonAlcoholicBalance").textContent =
+    student.non_alcoholic_icons ?? 0;
+}
+
+
+/* =========================================================
+   LOAD DRINKS
+   ========================================================= */
+
+async function loadDrinks() {
+  const drinkElement = document.getElementById("drinkList");
+
+  drinkElement.innerHTML = "<p>Loading drinks...</p>";
+
+  const {
+    data,
+    error
+  } = await supabaseClient.rpc("staff_list_drinks", {
+    p_session_id: sessionId
+  });
+
+  if (error) {
+    console.error(error);
+    drinkElement.innerHTML = "<p>Unable to load drinks.</p>";
+    showMessage("Could not load drinks: " + error.message, "error");
+    return;
+  }
+
+  currentDrinks = data || [];
+
+  displayDrinks();
+}
+
+
+/* =========================================================
+   DISPLAY DRINKS
+   ========================================================= */
+
+function displayDrinks() {
+  const drinkElement = document.getElementById("drinkList");
+
+  if (!currentDrinks.length) {
+    drinkElement.innerHTML = "<p>No drinks are currently available.</p>";
+    return;
+  }
+
+  drinkElement.innerHTML = currentDrinks.map(drink => {
+    const drinkId = getDrinkId(drink);
+
+    const category =
+      String(drink.category || "").toLowerCase();
+
+    const iconPrice = Number(drink.icon_price || 0);
+
+    return `
+      <div class="drink-card">
+        <h3>${escapeHTML(drink.drink_name)}</h3>
+        <p>${escapeHTML(drink.category)}</p>
+        <p>Icon cost: ${iconPrice}</p>
+        <button
+          onclick="redeemDrink('${escapeHTML(drinkId)}')"
+          ${iconPrice <= 0 ? "disabled" : ""}
+        >
+          Redeem Drink
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+
+/* =========================================================
+   REDEEM DRINK
+   ========================================================= */
+
+async function redeemDrink(drinkId) {
+  if (!selectedBartenderStudent) {
+    showMessage("Please select a student first.", "error");
+    return;
+  }
+
+  const drink = currentDrinks.find(
+    item => getDrinkId(item) === drinkId
+  );
+
+  if (!drink) {
+    showMessage("Drink could not be found.", "error");
+    return;
+  }
+
+  const category =
+    String(drink.category || "").toLowerCase();
+
+  if (
+    category === "alcoholic" &&
+    selectedBartenderStudent.age_status === "underage"
+  ) {
+    showMessage(
+      "This student is underage and cannot redeem alcoholic drinks.",
+      "error"
+    );
+    return;
+  }
+
+  const requiredIcons = Number(drink.icon_price || 0);
+
+  if (requiredIcons <= 0) {
+    showMessage("This drink does not have a valid icon price.", "error");
+    return;
+  }
+
+  const availableIcons =
+    category === "alcoholic"
+      ? Number(selectedBartenderStudent.alcoholic_icons || 0)
+      : Number(selectedBartenderStudent.non_alcoholic_icons || 0);
+
+  if (availableIcons < requiredIcons) {
+    showMessage(
+      "The student does not have enough icons for this drink.",
+      "error"
+    );
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "Redeem " + drink.drink_name +
+    " for " + selectedBartenderStudent.full_name + "?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const {
+      data,
+      error
+    } = await supabaseClient.rpc("staff_redeem_drink", {
+      p_session_id: sessionId,
+      p_student_id: getStudentId(selectedBartenderStudent),
+      p_drink_id: drinkId
+    });
+
+    if (error) {
+      throw error;
+    }
+
+    showMessage(
+      drink.drink_name + " successfully redeemed for " +
+      selectedBartenderStudent.full_name + ".",
+      "success"
+    );
+
+    await refreshBartenderStudent();
+
+  } catch (error) {
+    console.error("Drink redemption error:", error);
+
+    showMessage(
+      "Unable to redeem drink: " + error.message,
+      "error"
+    );
+  }
+}
+
+
+/* =========================================================
+   REFRESH BARTENDER STUDENT
+   ========================================================= */
+
+async function refreshBartenderStudent() {
+  if (!selectedBartenderStudent) return;
+
+  const search =
+    selectedBartenderStudent.student_number;
+
+  const {
+    data,
+    error
+  } = await supabaseClient.rpc("staff_search_students", {
+    p_session_id: sessionId,
+    p_search: search
+  });
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  const refreshedStudent = (data || []).find(
+    student =>
+      getStudentId(student) === getStudentId(selectedBartenderStudent)
+  );
+
+  if (refreshedStudent) {
+    selectedBartenderStudent = refreshedStudent;
+
+    updateBartenderBalances(refreshedStudent);
+
+    document.getElementById("bartenderStudentDetails").innerHTML = `
+      <strong>${escapeHTML(refreshedStudent.full_name)}</strong>
+      <p>Student number: ${escapeHTML(refreshedStudent.student_number)}</p>
+      <p>Age status: ${escapeHTML(refreshedStudent.age_status)}</p>
+    `;
+  }
+}
+
+
+/* =========================================================
+   START APPLICATION
+   ========================================================= */
+
+window.addEventListener("DOMContentLoaded", async () => {
+  const valid = await initialiseWorkArea();
+
+  if (valid) {
+    startSessionValidation();
+  }
+});
+
+window.addEventListener("beforeunload", () => {
+  if (sessionValidationTimer) {
+    clearInterval(sessionValidationTimer);
+  }
+});
+</script>
+
+</body>
+</html>
